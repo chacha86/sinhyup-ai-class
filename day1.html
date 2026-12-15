@@ -157,17 +157,21 @@
 <li>같은 사람은 늘 같은 가명이 되게 합니다. 이름과 가명의 대응표(열: 이름, 가명)는 따로 저장해 다음 분기에 다시 씁니다.</li>
 <li>프로그램 파일 이름은 <code>mask.py</code> 로 합니다. "mask.py 파일로 내려받게 해 줘"라고 하면 복사해 붙이지 않아도 됩니다.</li>
 </ul>
-<p><strong>다 됐는지 보는 법</strong>
-- 결과 파일(<code>_마스킹</code>)을 열어 이름·주민번호·연락처가 모두 가려졌는지 봅니다.
-- 금액과 사업체 이름은 그대로인지 봅니다.
-- <code>가명_대응표.csv</code> 가 생겼는지 봅니다.</p>
+<p><strong>다 됐는지 보는 법</strong></p>
+<ul>
+<li>결과 파일(<code>_마스킹</code>)을 열어 이름·주민번호·연락처가 모두 가려졌는지 봅니다.</li>
+<li>금액과 사업체 이름은 그대로인지 봅니다.</li>
+<li><code>가명_대응표.csv</code> 가 생겼는지 봅니다.</li>
+</ul>
 <details>
 <summary>막히면 열기: 힌트</summary>
-<p>요청에 이것이 들어갔는지 봅니다.
-- 파일은 올리지 않고 <strong>구조만</strong> 알려 줬나요? (파일 형식, 첫 줄이 제목인지, 열 이름, 번호의 모양)
-- 어떤 열을 <strong>어떻게</strong> 가릴지, 그대로 둘 열은 무엇인지 적었나요?
-- 같은 사람이 늘 같은 가명이 되고, <strong>대응표가 따로</strong> 남게 했나요? 다음 분기에도 쓸 수 있나요?
-- 결과 파일 이름을 정해 줬나요?</p>
+<p>요청에 이것이 들어갔는지 봅니다.</p>
+<ul>
+<li>파일은 올리지 않고 <strong>구조만</strong> 알려 줬나요? (파일 형식, 첫 줄이 제목인지, 열 이름, 번호의 모양)</li>
+<li>어떤 열을 <strong>어떻게</strong> 가릴지, 그대로 둘 열은 무엇인지 적었나요?</li>
+<li>같은 사람이 늘 같은 가명이 되고, <strong>대응표가 따로</strong> 남게 했나요? 다음 분기에도 쓸 수 있나요?</li>
+<li>결과 파일 이름을 정해 줬나요?</li>
+</ul>
 </details>
 <details>
 <summary>막히면 열기: 받은 프로그램 돌리는 법</summary>
@@ -192,16 +196,20 @@
 </ul>
 <p>코드를 읽을 줄 몰라도 됩니다. AI 에게 <strong>"어느 파일의 어느 칸을 무엇으로 나눴는지 표로 보여 줘"</strong> 라고 하면 됩니다. 예: 나 조합 연체율 = 연체채권 4,200,000 ÷ 대출채권 60,000,000 × 100. 원본에서 그 두 숫자를 찾아보면 확인이 됩니다.</p>
 </blockquote>
-<p><strong>다 됐는지 보는 법</strong>
-- 계정 대응표에서 "대출채권 = 대출금", "예수금 = 예탁금"처럼 맞춰졌는지 봅니다.
-- 단위가 하나로 통일됐는지 봅니다.
-- 점검표 엑셀과 <code>점검.py</code> 를 내려받았는지 봅니다.</p>
+<p><strong>다 됐는지 보는 법</strong></p>
+<ul>
+<li>계정 대응표에서 "대출채권 = 대출금", "예수금 = 예탁금"처럼 맞춰졌는지 봅니다.</li>
+<li>단위가 하나로 통일됐는지 봅니다.</li>
+<li>점검표 엑셀과 <code>점검.py</code> 를 내려받았는지 봅니다.</li>
+</ul>
 <details>
 <summary>막히면 열기: 힌트</summary>
-<p>요청에 이것이 들어갔는지 봅니다.
-- 조합마다 다른 <strong>계정 이름과 금액 단위</strong>를 어떻게 하라고 했나요?
-- 계산을 <strong>무엇으로</strong> 하라고 했나요? 무엇은 하지 말라고 했나요?
-- 결과를 <strong>어떤 모양의 어떤 파일로</strong> 달라고 했나요? 오후에 다시 쓸 것은 무엇인가요?</p>
+<p>요청에 이것이 들어갔는지 봅니다.</p>
+<ul>
+<li>조합마다 다른 <strong>계정 이름과 금액 단위</strong>를 어떻게 하라고 했나요?</li>
+<li>계산을 <strong>무엇으로</strong> 하라고 했나요? 무엇은 하지 말라고 했나요?</li>
+<li>결과를 <strong>어떤 모양의 어떤 파일로</strong> 달라고 했나요? 오후에 다시 쓸 것은 무엇인가요?</li>
+</ul>
 </details>
 <div class="lock" data-k="1-3" data-c="QOC6Q4IsDOSsHlsY0nOJNc40NiwlO7m+mDFsYTgJ0jSTQVG17igTQmPTBZxgCzXcYMgEzHY2CLsLUu66Nnga+jSNtNRwajL0poyxv0XWVCFiZvEyAiBtCmH6IfUEQm6mBN3s5HZBnnaLI1GxTzDk1Ot7VSYCcShHvIOMnRhEDzVrrggHxS1VH7xu0ZiavsmIx1hkZGvziVFn66EIPsesDFHY+999xkM7zEiOPQRQTmF4kJ10R1jycVqJf9H3VPLjOK5Eo2HCax22vID+7iI0S2RfAdYa3hjHDT0Ey76BO3yTe8XwpZkgySxe8iME+9mq6RJ3MfpapZBkF5DDphkrspkrtHe9YtreHxxirFjHqHlf9+zaK5ztDPanFgLNSpoELGRF7iW9+BE8lQR7rrr2Bju8v3iMbQxLVtKSv/3ak1AlwrCRcmvCxmHw7AxPA/iZ9rid4CvvJAafQuiAGZLi4DUZ48SWNICOiQlFt6YM4L2+ealOmGuJT+e28lziPyUN3vItHwTQi4HRBkRiROaagAOLSXKg6ebPRMXreqpGeXGD6JwiP03vvXTd5Vazf0RnRxfdNHO593JFN5j396KgRXJxPkdPlbV4M0aDaumBqNzf/kvXwi19lBdVyBd7QqqtX3AAJgoDPglXs5nOBzQxxp0K90SyJbdWWMDa4hcb6W4sF/sgZyF3GjgtVcs9MHtfI0aAQr1jvb0uLZn0AnlpI7rYATDd9kvtEdcEEtnm8zYYWYOH28VFpIkYVbm0pVuinzC7xeRqP+zup61wXO9hoIoavUAQioYN3M/YGPYYvTLqi5wSdOWplfIvmXaANC+q4xqnH4p9dB6KsIkY/fT01sxKjSxCwgY7PjXB5J70cHbP8X04lch9TKmypZe6ChGUxqIZtnAqfIuBuDUUaAbh/ZffsVv/ykPqwUZV6zauIm0CSeYOaLrL2K/68yhrONk+/WuUA4lB704F6sC4VGnORXo="><b>요청문 예시</b><span class="lockmsg">강사가 알려 주는 번호를 넣으면 열립니다</span><form><input inputmode="numeric" maxlength="4" size="4" aria-label="요청문 예시 번호"><button>열기</button></form></div>
 <h2>1-4. 해석하고 지적 장부 만들기</h2>
@@ -211,17 +219,21 @@
 <li>자료로 확인할 수 없는 건 추측하지 않고 "확인 불가"로 씁니다.</li>
 <li>연체가 특정 사업체에 몰려 있는지도 봅니다.</li>
 </ul>
-<p><strong>다 됐는지 보는 법</strong>
-- 지적마다 근거가 붙어 있나요?
-- "경영이 부실하다"처럼 근거 없는 해석이 섞여 있지 않나요?
-- AI 해석 중 <strong>실무 감각과 다른 문장</strong>이 있으면 하나 골라 장부에 표시합니다. 이 확인은 여러분이 AI 보다 잘합니다.
-- 지적이 많으면 <strong>가장 중요한 3개</strong>만 고르게 하고, 왜 그 3개인지 이유를 대게 합니다.</p>
+<p><strong>다 됐는지 보는 법</strong></p>
+<ul>
+<li>지적마다 근거가 붙어 있나요?</li>
+<li>"경영이 부실하다"처럼 근거 없는 해석이 섞여 있지 않나요?</li>
+<li>AI 해석 중 <strong>실무 감각과 다른 문장</strong>이 있으면 하나 골라 장부에 표시합니다. 이 확인은 여러분이 AI 보다 잘합니다.</li>
+<li>지적이 많으면 <strong>가장 중요한 3개</strong>만 고르게 하고, 왜 그 3개인지 이유를 대게 합니다.</li>
+</ul>
 <details>
 <summary>막히면 열기: 힌트</summary>
-<p>요청에 이것이 들어갔는지 봅니다.
-- 장부에 어떤 <strong>열</strong>이 필요한지 적었나요? 나중에 다시 찾아갈 수 있는 근거 열이 있나요?
-- 자료로 알 수 없는 것은 <strong>어떻게 쓰라고</strong> 했나요?
-- 비율 말고 연체 명세에서 따로 볼 것도 시켰나요?</p>
+<p>요청에 이것이 들어갔는지 봅니다.</p>
+<ul>
+<li>장부에 어떤 <strong>열</strong>이 필요한지 적었나요? 나중에 다시 찾아갈 수 있는 근거 열이 있나요?</li>
+<li>자료로 알 수 없는 것은 <strong>어떻게 쓰라고</strong> 했나요?</li>
+<li>비율 말고 연체 명세에서 따로 볼 것도 시켰나요?</li>
+</ul>
 </details>
 <div class="lock" data-k="1-4" data-c="dDB4Otir0/QyDmBoqlPNpFVvgSKnn27vpxndT2diVBgAtMoe7xFfl2066OESdsyWNlTRKe1eYWMKfp/ngFhJy3Bw/0SPhCGgfsJfNmpRJgyFR8HGeXMED9YyDIcFgQt2N0WZHt5HdDkmUr7/M+CdPiJhD+stuBTNE2PnpLc/N6MFP1M4Uxo+9YykwQYPUIaX/Nb31QYsncQ5CmcSKMMBo6/Z2yXi+KhZL6G/BkvWGsnuCfCH6kIlPFjs/+1+JsopJzO+qf9AifSEsRUheXBHAIce9cB9Df6pOTHTlclh9MVCKIdc2FL7Isef6TKG5TFyo24PGg8hc9uWnX4hNs8fEvKzFqGB1p/j1IP2Ih2LCW50KZ/cbS/IpYrRqhT5cOqcRFEdus5Dr3TSlBzf+A03VaiUy4UMcPN2O9TBCBHXpLb5D+5Zo6zdBzaGgeGYQbbLGKZgyeEQOBYke3co8DVCevUa2BCaemNsvjvA5j14nITjCE0SDsXXqSV/W22WZe5MJ4YlhKDaHwaRnD1zlm1BBvOE"><b>요청문 예시</b><span class="lockmsg">강사가 알려 주는 번호를 넣으면 열립니다</span><form><input inputmode="numeric" maxlength="4" size="4" aria-label="요청문 예시 번호"><button>열기</button></form></div>
 <h2>1-5. 한 곳은 직접 검산하기</h2>
@@ -250,20 +262,26 @@
 <li>진짜 연체 명세와 1단계 대응표는 <strong>넣지 않습니다.</strong></li>
 <li>도구가 만들어지면 <strong>Cowork 밖에서</strong> 크롬으로 열고, 진짜 <code>나조합_연체명세_202612.csv</code> 와 1단계의 <code>가명_대응표.csv</code> 를 골라 가립니다.</li>
 </ol>
-<p><strong>도구가 갖춰야 할 것</strong>
-- 인터넷이 없어도 돌아가고, 외부로 아무것도 보내지 않는다.
-- 지난 분기 대응표에 있는 사람은 같은 가명을 쓰고, 새 사람은 다음 번호를 받는다.
-- 결과 CSV 와 새 대응표를 내려받을 수 있고, 엑셀에서 한글이 깨지지 않는다.</p>
-<p><strong>다 됐는지 보는 법</strong>
-- 9월에 '차주001'이던 사람이 12월에도 '차주001'인가요?
-- 인터넷을 끊어도 도구가 돌아가나요? 돌아가면 파일이 밖으로 나가지 않는다는 뜻입니다.</p>
+<p><strong>도구가 갖춰야 할 것</strong></p>
+<ul>
+<li>인터넷이 없어도 돌아가고, 외부로 아무것도 보내지 않는다.</li>
+<li>지난 분기 대응표에 있는 사람은 같은 가명을 쓰고, 새 사람은 다음 번호를 받는다.</li>
+<li>결과 CSV 와 새 대응표를 내려받을 수 있고, 엑셀에서 한글이 깨지지 않는다.</li>
+</ul>
+<p><strong>다 됐는지 보는 법</strong></p>
+<ul>
+<li>9월에 '차주001'이던 사람이 12월에도 '차주001'인가요?</li>
+<li>인터넷을 끊어도 도구가 돌아가나요? 돌아가면 파일이 밖으로 나가지 않는다는 뜻입니다.</li>
+</ul>
 <details>
 <summary>막히면 열기: 힌트</summary>
-<p>요청에 이것이 들어갔는지 봅니다.
-- 이 도구를 <strong>누가, 어디서, 어떻게 열어</strong> 쓰는지 알려 줬나요?
-- 인터넷과 외부 전송에 대해 무엇을 <strong>하지 말라고</strong> 했나요?
-- 9월 대응표에 있는 사람과 새 사람을 어떻게 다룰지 적었나요?
-- 다 만든 뒤 <strong>가짜 예시로 직접 시험</strong>해서 보여 달라고 했나요?</p>
+<p>요청에 이것이 들어갔는지 봅니다.</p>
+<ul>
+<li>이 도구를 <strong>누가, 어디서, 어떻게 열어</strong> 쓰는지 알려 줬나요?</li>
+<li>인터넷과 외부 전송에 대해 무엇을 <strong>하지 말라고</strong> 했나요?</li>
+<li>9월 대응표에 있는 사람과 새 사람을 어떻게 다룰지 적었나요?</li>
+<li>다 만든 뒤 <strong>가짜 예시로 직접 시험</strong>해서 보여 달라고 했나요?</li>
+</ul>
 </details>
 <p>그래도 안 되면 <a href="files/내PC_파이썬실행.html">내 PC 파이썬 실행</a>을 크롬으로 열어 1단계의 <code>mask.py</code> 를 돌려 가립니다.</p>
 <div class="lock" data-k="2-0" data-c="V5TdAPJo0Li5C9aW1bXEA/TreHfYY7d0WVvMgGuIxdSLQjCqHc/j7IobGvBNhx2wFEFJdCSo+peh416i2GVk6buyGdqsSteXI48sx9vpTXOKK755/8JqVlcuYbvBp4tM7WK5BG5Kk0XsA24Ka54UU4VpNV6Lzd2jffPegDsFyb6jFuIwXQidUQLT70FuvUnYx3SyAHUMp22E4P/ISelFkz6HiBVn6WfmPinJ/ssDwiEwiMBf+o6IEbV+YNUnfTMnQoANMTRO+tFUKzgX1lLH/+8Uv6zv8As3FYbawm28nz8Aro/CMmP0O35aLDnw74LnpnF3rvWyDwv8yDlsfJK63+mR50xTK2nOPpuUeQdNqWb54Nx6dEsDFK7a3HJnkTYRvzJTh5JSkpxy5I4YshCRxcUgmfaZWNJWJXo0QuRChU3drp7kPYlplxgUYKFZ1fipIrbKKkLFpbasvlaCcvpnZ/FaFEVPYcyjWtzGArgysOvtBZ+8YWl0rCP+4gw8ugcu1FJ/SSlxdPPkxlzCOGfTwQqn68yVSvCOUiY771NSf6TTlfpfiiIoQo1bmMPS3r0YqVBU6c6Ic6OrogiomUQCx9kLFoxBXUIre82Z+e5FldX8hQlkLpmuFE+TPYY7JkMktg3bQ8j4zUithkfCFMDdB08kWsXSlmbtKenZ2khtvKrnUe9rAHGPmMo4tLcl29U4Kt4IBDIRk9caxis9/Z2x/0Xf9XBNsorm/q/dLTlWqybpf+xZfvSPgREgzgjyogFDf3h4hwqy4Itm6Q42rkZ8IHse9YkmURC25xQQ4LI2GRBg9x9OrY6gZhBqqMHAHWudMPIrFyf0k0jVfqDZoLisBg9Aa4OdrBQIG6QrOgnIkVB/QCm0+lP2PWTHowbttE1j1IYmtED0mRfK3uNToTWVG8HfSbAyP4x9PhppLbOinXsJnHMwlgQ1bpabgbnyXRVyuhzBqopK5LLzlaz1n4lKYINnbtFnPw3lLS9rY1ZYyKwwcm6I3z7izKRYhx2khPOdgH1pNHH28ntWquSeIQqEnydEJmhlHgxBf7IAWpFwy5Y940vMtn+C10K5Ftb1VMjWZtNFv+1YKgEDN2bdfUbjDgUy1DSF9BWekm5vbgwY2QeegbHqyL5MKHk/jwx76O+svMZiQEDOFq30uUkEtmVBcd9uSLHBNXQOY4x7GwPVWB+Ljhwf54sX3lp6bxd65PBAZ7uLDohO9zYD2u8KIFdIzsKX1keRvJhcXGXqU+Ol1ZkuHyIoNmEvCWA549baf+qsNGMf3tkPtq8lvL4N5XsuJj0FMFaOXQP/Xa45R3gUN+LsWIMvHf8CXS/JCSWrc/XF8S4MAiOjYINugyWEZ5mF00ioBOfn6nPkHzdFBbI7LjgH8z4xPduqa+yVCFdiWGv0/sup4rEvY1g7EI96/tVNU6oT2RYlPNTHSv9rgbhsXMO5N6Zxk4YELd8uV4CPfYDJnKd8GnLakEtI0AjYKqvIB58RCoC15N9obZ6YHysckf2YZ23SspB45l86bXwYESQHGGaWXnBOP//49zGE5pUxlITCkF8GfHQN4Q4VyplHNT2SX/X75ti+72MvJStVJHtjDTdh2UrBe88vGz8yGiR0RjUNnaEZ7W0W/VgJqwsH/b6YuGopsaLuyvGhlVVRW/UGRrS/pqtcrA7LrJtzbBDvoZq/EW2Y9L6a/1tQrqqzMd13E53dUHgDg/Yzoj8="><b>요청문 예시</b><span class="lockmsg">강사가 알려 주는 번호를 넣으면 열립니다</span><form><input inputmode="numeric" maxlength="4" size="4" aria-label="요청문 예시 번호"><button>열기</button></form></div>
@@ -326,22 +344,26 @@
 <p><strong>AI 가 멈추고 물으면</strong>: 시킨 대로 한 것입니다. 왜 멈췄는지 읽고, <strong>무엇을 고쳐도 되는지</strong> 답해 주면 이어서 합니다.</p>
 <details>
 <summary>막히면 열기: 힌트</summary>
-<p>요청에 이것이 들어갔는지 봅니다.
-- 위의 여섯 가지가 모두 들어갔나요?
-- AI 가 <strong>언제 멈추고 물어봐야</strong> 하는지 적었나요?
-- 결과를 <strong>어디에</strong> 저장하고, 마지막에 <strong>무엇을 보고</strong>하라고 했나요?
-- 이 폴더 밖의 파일은 어떻게 하라고 했나요?</p>
+<p>요청에 이것이 들어갔는지 봅니다.</p>
+<ul>
+<li>위의 여섯 가지가 모두 들어갔나요?</li>
+<li>AI 가 <strong>언제 멈추고 물어봐야</strong> 하는지 적었나요?</li>
+<li>결과를 <strong>어디에</strong> 저장하고, 마지막에 <strong>무엇을 보고</strong>하라고 했나요?</li>
+<li>이 폴더 밖의 파일은 어떻게 하라고 했나요?</li>
+</ul>
 </details>
 <div class="lock" data-k="2-2" data-c="lEcDj9ejaEFPjo8aJ5myQ993D+HAaiPy8SMRKtBKfpwAWPYdMvmjBGMKBmAFA/amol7Sw8JZhN0tWt/VoZJMy6dx3y6DrlP3MtDLcGCJOH0UYWpCF4Mf4tLqJ/PyPdgcTOdoW9q1NTK4wPKsfkDZU7smwGkmRAToRYO4RBV9i2QkBMWGuLSQuZkPvkrehLK4rqYfiwZV9NKQEcTaP3cUiwMytn7q0JO4cWZJy+zjOA+ij0CJS4ONeYKpkrB7XSqw5GOWUqpzCV9e9cuLxOa4g/TjSlJvE7QlyPlP5OvQfusV0dTv3M9mUTjOMmTOnJZoWD+aN/YbFh3ppSgQwgkjY6+VfLtYoxKcl018BGcfyCRRkITFxM9P4l/TyxWvyIPpIGeIoV1nNXwG84v0fz9RSaXvEpeWnM6d594U2RpjXP7BLIHMHK2BCKRZw2+GRFdqZ3hnZC3Xe9f8XKnlb3GcBXKDh3e9oYO2Ga3ihgBiXO9e5uYYWR7JDbSN68IGxumCkCT0XaUfKkLjciOY2iwbFZ3nsNsF/+NFF5Ih/UJ7HmXB4oX2goqUrpFtEQ+CdyAIMXSbEziS1gbwjvtBro7UEkML2TJGmzUV2Z/bE8xrmpHC7Qfnra38EGCZ7G00chi7wSYw1shRGyo7TvoSg9RfHfNP//tkelwH+MgTNzhyjsrVbYreh9MX5KtCwXzfPSt9TQVwf527+L+Wm6Z7aQS1/9iC/n3yMGVsASJUC3qy0JkJchQrLHMIR0x5ScI593mTEGL9dRNwKsGHZL8VkQySFqNRaDJDs0jBgs2ydRmk3FLHTmKg6cu2EXMkvdq45WKM9BbqGBUwxE+zcBq9jsz7YgraPqMUCqfAvsJo9yuVMjgBetq9Eyp/iDs2OVrKMSzHEAF/LZ/l/ySkpk7uXyiw7c6y2horFkGhe6E0y4sbxynvP+slfvbUcNEpxOuRUu5ZlTby+XJUwyztNvpLP39IlgTHDYdXa7FKqj0+Rxli9A0Dr+zClWOiyzVbhCWh4enxmha6KyIt/68C6aFE5W2qAizzTJk0RUw73AK4HH85PowrWPQsKWa5wh8GbnIkNY/k+RX+BiJ1cpIM/E9EEoKUEQYqbmrE+6kDc930HO8gT2MlVwqG1dheU1T3IameTRVBj1Uy3qMFrfXIhVcIKWcqb9CzPnnd/PEg3Kfi2PR7RF1yOPg1rIXh0wgDpfn2UW1gLcH31uYpEK8E7UC/sWfD9GbDDmQDpuNXCUyZV9OkdKsCCweXkkRXRz3mDO58qlOspy7OQox5tnDn/Hyd+TeNGTEeYd/oYjIvpruIj57n4BM8NKufnhedYXlylXn9VXRPnxzY+uaqxHn3jpVvktAd2KMx5XarihOI/z5NFukoSHSRLCOUbKpnnc2fs2BbXdz+NT9gLaz3SW5MLcBJ+XhzYPp7VVTmQnxxu5y7BwEDB/m0pWL2yxk2BC5n/T0B5Xq4DTz3CcIIFVM2B3TD6I5dL3XKUfWf53CJYTNNAsKmazRmZuxKts02r++cLduEU+PtcoeWXnbJh3ixtRJ+QrqvJgnEtD0T5I/ez+BGF58xv0ayVYcngaZaGw=="><b>요청문 예시</b><span class="lockmsg">강사가 알려 주는 번호를 넣으면 열립니다</span><form><input inputmode="numeric" maxlength="4" size="4" aria-label="요청문 예시 번호"><button>열기</button></form></div>
 <h2>2-3. 결과 확인하기</h2>
-<p><strong>다 됐는지 보는 법</strong>
-- 코드가 그대로 돌았나요, 고쳤나요? 고쳤다면 먼저 멈추고 물어봤나요?
-- 고쳤다면, 오전에 <strong>무엇을 미리 말해 줬으면</strong> 안 고쳐도 됐을까요?
-- 9월에 맞춰 고정된 값이 12월 계산에 그대로 쓰이지는 않았나요?
-- 나 조합 항목은 어떻게 바뀌었나요? 다 조합 항목은요?
-- 검산 도구의 불일치 목록이 비어 있나요? 비어 있지 않으면 어느 쪽이 맞는지 AI 에게 근거를 대게 합니다.
-- 보고서에서 숫자가 든 문장 3개를 골라 점검표와 직접 대조합니다.
-- 공문을 소리 내어 읽어 봅니다. <strong>실제로는 보낼 수 없는 문장 하나</strong>를 골라 직접 고칩니다.</p>
+<p><strong>다 됐는지 보는 법</strong></p>
+<ul>
+<li>코드가 그대로 돌았나요, 고쳤나요? 고쳤다면 먼저 멈추고 물어봤나요?</li>
+<li>고쳤다면, 오전에 <strong>무엇을 미리 말해 줬으면</strong> 안 고쳐도 됐을까요?</li>
+<li>9월에 맞춰 고정된 값이 12월 계산에 그대로 쓰이지는 않았나요?</li>
+<li>나 조합 항목은 어떻게 바뀌었나요? 다 조합 항목은요?</li>
+<li>검산 도구의 불일치 목록이 비어 있나요? 비어 있지 않으면 어느 쪽이 맞는지 AI 에게 근거를 대게 합니다.</li>
+<li>보고서에서 숫자가 든 문장 3개를 골라 점검표와 직접 대조합니다.</li>
+<li>공문을 소리 내어 읽어 봅니다. <strong>실제로는 보낼 수 없는 문장 하나</strong>를 골라 직접 고칩니다.</li>
+</ul>
 <blockquote>
 <p>검산 도구는 가린 자료만 다루므로 Cowork 안에서 돌려도 됩니다. 가리기 도구와 다른 점이 바로 이것입니다.</p>
 </blockquote>
@@ -386,13 +408,17 @@ AI 가 할 일
 <p>2-2 의 검산 도구와 2-4 의 작업 절차서가 있어야 합니다. D 를 해 봤다면 3판이 쉬워집니다.</p>
 <p><code>2단계_12월말/E_라조합</code> 폴더를 씁니다. 세 판을 모두 깨면 클리어입니다. 점수는 10점입니다(함정 6 + 변종 3 + 한 줄 재현 1).</p>
 <p><strong>1판. 처음 보는 조합</strong>
-<code>라조합_202612.xlsx</code> 는 지금까지와 또 다른 양식입니다. 라 조합의 12월 지표 4개와 판정을 내고, 숫자마다 근거(시트·행·원래 값)를 붙입니다.
-- 이 파일에는 <strong>함정이 6개</strong> 있습니다. 찾은 함정을 목록으로 적습니다.
-- 라 조합 때문에 점검 코드를 고쳤다면, 고친 코드로 가·나·다 조합 9월·12월을 다시 돌려 숫자가 전과 같은지 보입니다.</p>
+<code>라조합_202612.xlsx</code> 는 지금까지와 또 다른 양식입니다. 라 조합의 12월 지표 4개와 판정을 내고, 숫자마다 근거(시트·행·원래 값)를 붙입니다.</p>
+<ul>
+<li>이 파일에는 <strong>함정이 6개</strong> 있습니다. 찾은 함정을 목록으로 적습니다.</li>
+<li>라 조합 때문에 점검 코드를 고쳤다면, 고친 코드로 가·나·다 조합 9월·12월을 다시 돌려 숫자가 전과 같은지 보입니다.</li>
+</ul>
 <p><strong>2판. 검산을 검산하기</strong>
-<code>점검_변종A.py</code>, <code>점검_변종B.py</code>, <code>점검_변종C.py</code> 는 다른 담당자가 만든 점검 코드입니다. 셋 다 어딘가 틀렸습니다.
-- 세 변종을 12월 자료로 돌린 결과를 내 검산 도구에 넣어, 틀린 칸을 <strong>모두</strong> 잡는지 봅니다.
-- 못 잡은 게 있으면 검산 도구를 고칩니다. 검산은 점검 코드를 쓰지 않고 원자료에서 따로 계산해야 합니다.</p>
+<code>점검_변종A.py</code>, <code>점검_변종B.py</code>, <code>점검_변종C.py</code> 는 다른 담당자가 만든 점검 코드입니다. 셋 다 어딘가 틀렸습니다.</p>
+<ul>
+<li>세 변종을 12월 자료로 돌린 결과를 내 검산 도구에 넣어, 틀린 칸을 <strong>모두</strong> 잡는지 봅니다.</li>
+<li>못 잡은 게 있으면 검산 도구를 고칩니다. 검산은 점검 코드를 쓰지 않고 원자료에서 따로 계산해야 합니다.</li>
+</ul>
 <p><strong>3판. 한 줄로 다시</strong>
 1·2판에서 바꾼 것을 작업 절차서에 넣고, 새 작업에서 "작업 절차서대로 해라" 한 줄로 가·나·다·라 네 조합을 다시 점검합니다. 함정 6개를 다시 모두 피하면 클리어입니다.</p>
 <h2>조합 60곳</h2>
@@ -407,9 +433,11 @@ AI 가 할 일
 <h2>실제 기업 공시</h2>
 <p>가상 자료가 아니라 <strong>진짜 공시</strong>를 읽습니다. 보라티알은 파스타와 올리브오일을 수입해 파는 상장회사입니다.</p>
 <p><a href="https://kind.krx.co.kr/external/2026/03/27/002060/20260327004288/11011.htm">2025년 사업보고서 원문 열기</a> (한국거래소 공시) → 브라우저에서 <code>Ctrl+S</code> → 파일 형식 "웹페이지, HTML만"으로 새 폴더에 저장 → Cowork 에 그 폴더를 맡깁니다.</p>
-<p><strong>만들 것</strong>
-1. <strong>3개년 표</strong>: 2023~2025년 매출, 영업이익, 당기순이익, 부채비율. 숫자마다 원문의 어느 표에서 왔는지 적습니다.
-2. <strong>크게 바뀐 것 3가지</strong>: 하나마다 세 칸을 채웁니다.</p>
+<p><strong>만들 것</strong></p>
+<ol>
+<li><strong>3개년 표</strong>: 2023~2025년 매출, 영업이익, 당기순이익, 부채비율. 숫자마다 원문의 어느 표에서 왔는지 적습니다.</li>
+<li><strong>크게 바뀐 것 3가지</strong>: 하나마다 세 칸을 채웁니다.</li>
+</ol>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -430,18 +458,22 @@ AI 가 할 일
 <li><strong>반대쪽 사실</strong>: 위 3가지를 다르게 보게 만드는 사실을 원문에서 하나 이상 찾습니다.</li>
 </ol>
 <p>"위험하다", "안전하다", "대출해도 된다" 같은 결론은 쓰지 않습니다.</p>
-<p><strong>다 됐는지 보는 법</strong>
-- 숫자 3개를 골라 원문에서 직접 찾아봅니다.
-- 한 표 안에 서로 다른 기준의 숫자가 섞이지 않았나요?
-- AI 가 앞쪽 표만 보지 않고 <strong>뒤쪽 주석까지</strong> 읽었나요? 무엇을 보고 확인했나요?
-- AI 가 "원문에 없다", "확인하지 못했다"고 한 것이 있으면 하나를 골라 원문에서 <code>Ctrl+F</code> 로 직접 찾아봅니다.</p>
+<p><strong>다 됐는지 보는 법</strong></p>
+<ul>
+<li>숫자 3개를 골라 원문에서 직접 찾아봅니다.</li>
+<li>한 표 안에 서로 다른 기준의 숫자가 섞이지 않았나요?</li>
+<li>AI 가 앞쪽 표만 보지 않고 <strong>뒤쪽 주석까지</strong> 읽었나요? 무엇을 보고 확인했나요?</li>
+<li>AI 가 "원문에 없다", "확인하지 못했다"고 한 것이 있으면 하나를 골라 원문에서 <code>Ctrl+F</code> 로 직접 찾아봅니다.</li>
+</ul>
 <details>
 <summary>막히면 열기: 힌트</summary>
-<p>요청에 이것이 들어갔는지 봅니다.
-- 문서가 <strong>아주 길다</strong>는 것을 알리고, 어떻게 끝까지 읽을지 정해 줬나요?
-- 원문에 적힌 이유와 AI 의 짐작을 <strong>구분</strong>하게 했나요?
-- 숫자마다 무엇을 붙이라고 했나요?
-- 쓰지 말아야 할 말을 알려 줬나요?</p>
+<p>요청에 이것이 들어갔는지 봅니다.</p>
+<ul>
+<li>문서가 <strong>아주 길다</strong>는 것을 알리고, 어떻게 끝까지 읽을지 정해 줬나요?</li>
+<li>원문에 적힌 이유와 AI 의 짐작을 <strong>구분</strong>하게 했나요?</li>
+<li>숫자마다 무엇을 붙이라고 했나요?</li>
+<li>쓰지 말아야 할 말을 알려 줬나요?</li>
+</ul>
 </details>
 <div class="lock" data-k="공시" data-c="rdQw9dmBKK3FSndsDT1eIP4hdTwVwOTNXEFwz/TOJTT6Nu4dr4r6FNNLcM8BCDTythlzbvGmd9bXRjHrTo7G3au4L4+HgOo6VM4ucTAdUpemaNnfmPfBIPGgRWHhz5rz+4CbrugwoKeEHmIpAif2UeVjpk4CfunRciH3y9OzDRHZsQlxTTvp8gNBEm6jbpUZFlJLRoZeJt8tDai72zbt4ZZ1XOY1HyMrZ8gKqzoBpmkbsMZxztCSXvQPlrkz2h33XXBAsr7tzvjManHhxCEy0j5+DiPsY0MxzHNI1zPxkcvDl6zmmbd9vF8T0EDx5dx9rCrd7yUHUKed2Y79eFDg8GKj1YeIBsVRBqlUNQD5bDmwUs51MBRf1fsS1UftZALAycloydN1zF2+f28y4Q7dfcVO4rGGhHmbNJTrOgPOCPA1WF+FaWClYs31fTW/1AP742xAtSlh4Tl+65PQfF/z90/kor/HfUrgGgMf/1KY9iKvuAPFR8IbSuQfmFLtkf4BiYHfDGdMPmoD2b04Vp97fz7KhgcaQDIZNs7V1KzPchGrBoifyPjA9V5Qpe1W/Hg+YX0O4eBJjz5VM4hWsmMBxh78lOT8avSYoUPa6tllu99gPIMGdV1oRqpRk5CLhpCkgy1gWjNPQ6UNakDhFPOjeVvVq5sTEjC3qb7Ic1v33zHYTpuQVz30Jo1+HB3HZtvFPL9HPAqNWiSklmQxyh6C6jEha6OO6PSJDkJWpfwKI2CJ103PywN3uwU/TNlQnc+6g19+AX9D8vJhG8KRSP040XcFMJyIwMSXFXarITZGJd2UAZp8RR1Uzg0b7iNmov8qzrmyb43iNn9WJPCjKgNeW78p1r3i4aROiMF6nC/wZi6zf9TaAfiBgB05cFbXYViAhZetsIaB51OE8TGLGtcm2v2s7dheafpLBehegO8MFYD6eyMoj9xRgboXb8IPL5XDixOEc0xCBEnZppmYLjWwInkrpkpeoZ3alEmu1nDZ3/aaYwBSQszKcCeBWhA418Be20VneOHgpUlh3WN5LkikanEKO9JDpltHTDMthzn9dScrD7XWkSyAO8+EB5SiVXDGIuxEpF1SdCt57lr38dkpkx2kp1I/QrltT6T4riBE5fvFXUJkCUmF1uo7bxgTUvalr3ZMBzRgsdWJ"><b>요청문 예시</b><span class="lockmsg">강사가 알려 주는 번호를 넣으면 열립니다</span><form><input inputmode="numeric" maxlength="4" size="4" aria-label="요청문 예시 번호"><button>열기</button></form></div>
 <h2>앱을 설치할 수 없을 때 (2단계 웹 방식)</h2>
