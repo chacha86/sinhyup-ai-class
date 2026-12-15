@@ -13,4 +13,4 @@ const t=new TextDecoder().decode(out);if(!t.startsWith('OK|'))return false;const
 d.querySelectorAll('pre').forEach(p=>{const b=document.createElement('button');b.className='copy';b.type='button';b.textContent='복사';b.onclick=async()=>{try{await navigator.clipboard.writeText(p.querySelector('code').textContent);b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1500)}catch(e){b.textContent='직접 선택해 복사하세요'}};p.append(b)});
 el.replaceWith(d);return true};
 document.querySelectorAll('.lock').forEach(el=>{const s=store.get(el.dataset.k);if(s&&open(el,s))return;
-el.querySelector('form').onsubmit=e=>{e.preventDefault();const v=el.querySelector('input').value.trim();if(open(el,v))store.set(el.dataset.k,v);else{el.querySelector('.lockmsg').textContent='번호가 다릅니다. 화면의 번호를 다시 봐 주세요';el.querySelector('input').select()}}})})();
+el.querySelector('form').onsubmit=e=>{e.preventDefault();const v=el.querySelector('input').value.trim();if(open(el,v))store.set(el.dataset.k,v);else{el.querySelector('.lockmsg').textContent='번호가 다릅니다. 다시 확인해 주세요';el.querySelector('input').select()}}})})();
