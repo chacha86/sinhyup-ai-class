@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>내 PC 파이썬 실행</title>
+<style>
+  :root { --bg:#fafaf8; --fg:#1d1d1b; --muted:#66655f; --line:#d9d7cf; --card:#fff; --accent:#1f5fbf; --ok:#1d7a3a; --bad:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161615; --fg:#ecebe6; --muted:#a3a29b; --line:#3a3936; --card:#1f1f1d; --accent:#7fb0ff; --ok:#6fd08c; --bad:#ff8a80; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:1.5rem; margin:0 0 4px; }
+  .lead { color:var(--muted); margin:0 0 20px; }
+  .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:.9rem; border:1px solid var(--line); }
+  .badge.ok { color:var(--ok); border-color:var(--ok); }
+  .badge.wait { color:var(--muted); }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin:14px 0; }
+  h2 { font-size:1.05rem; margin:0 0 8px; }
+  textarea { width:100%; min-height:220px; font:14px/1.5 Consolas,Menlo,monospace; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); }
+  input[type=text] { width:100%; padding:8px 10px; font-size:15px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); }
+  button { font-size:16px; padding:10px 18px; border-radius:8px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:default; }
+  pre { white-space:pre-wrap; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; min-height:3em; font:14px/1.5 Consolas,Menlo,monospace; margin:0; }
+  .err { color:var(--bad); }
+  ul.files { padding-left:20px; margin:6px 0 0; }
+  .hint { color:var(--muted); font-size:.92rem; margin:6px 0 0; }
+  a.dl { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>내 PC 파이썬 실행</h1>
+  <p class="lead">AI 가 만들어 준 파이썬 코드를 <b>이 브라우저 안에서만</b> 실행합니다. 고른 파일은 어디에도 올라가지 않습니다.</p>
+  <p><span id="status" class="badge wait">준비 중… (처음 한 번 30초쯤 걸립니다)</span></p>
+
+  <section>
+    <h2>① AI 가 준 코드를 붙여 넣기</h2>
+    <textarea id="code" spellcheck="false" placeholder="여기에 코드 전체를 붙여 넣으세요"></textarea>
+  </section>
+
+  <section>
+    <h2>② 처리할 파일 고르기</h2>
+    <input type="file" id="files" multiple>
+    <p class="hint">다음 분기 파일을 가릴 때는 지난번에 받은 <b>대응표 파일도 함께</b> 고르세요. 그래야 같은 사람이 같은 가명을 받습니다.</p>
+  </section>
+
+  <section>
+    <h2>③ 실행할 파일 이름</h2>
+    <input type="text" id="args" placeholder="예: 나조합_연체명세_202609.csv">
+    <p class="hint">터미널에서 <code>python mask.py 파일이름</code> 으로 쓰던 그 파일 이름을 적습니다. 여러 개면 띄어 씁니다.</p>
+  </section>
+
+  <section>
+    <h2>④ 실행</h2>
+    <button id="run" disabled>실행</button>
+    <h2 style="margin-top:14px">실행 결과</h2>
+    <pre id="out"></pre>
+    <h2 style="margin-top:14px">새로 생긴 파일 (눌러서 내려받기)</h2>
+    <ul id="made" class="files"><li class="hint">아직 없음</li></ul>
+  </section>
+
+  <p class="hint">작동 방식: 파이썬 실행기(Pyodide)를 처음에 한 번 내려받은 뒤, 이 페이지의 외부 전송 기능(fetch·XMLHttpRequest·WebSocket·sendBeacon)을 모두 막습니다. 그 뒤로 이 페이지는 아무것도 밖으로 보낼 수 없습니다. — 신협중앙회 생성형 AI 교육 보험 자료</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let py = null;
+let before = new Map();
+
+function lockNetwork() {
+  const deny = () => { throw new Error("이 페이지는 외부 전송이 막혀 있습니다"); };
+  window.fetch = () => Promise.reject(new Error("이 페이지는 외부 전송이 막혀 있습니다"));
+  XMLHttpRequest.prototype.open = deny;
+  window.WebSocket = function () { deny(); };
+  if (navigator.sendBeacon) navigator.sendBeacon = () => false;
+}
+
+async function boot() {
+  try {
+    py = await loadPyodide({ stdout: (s) => log(s), stderr: (s) => log(s, true) });
+    py.FS.mkdirTree("/work");
+    py.FS.chdir("/work");
+    lockNetwork();
+    $("status").textContent = "준비 완료 · 외부 전송 차단됨";
+    $("status").className = "badge ok";
+    $("run").disabled = false;
+  } catch (e) {
+    $("status").textContent = "파이썬 실행기를 받지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요.";
+    $("status").className = "badge err";
+  }
+}
+
+function log(s, isErr) {
+  const line = document.createElement("div");
+  line.textContent = s;
+  if (isErr) line.className = "err";
+  $("out").appendChild(line);
+}
+
+function snapshot() {
+  const m = new Map();
+  for (const name of py.FS.readdir("/work")) {
+    if (name === "." || name === "..") continue;
+    const st = py.FS.stat("/work/" + name);
+    if (py.FS.isFile(st.mode)) m.set(name, st.mtime.getTime() + ":" + st.size);
+  }
+  return m;
+}
+
+function splitArgs(s) {
+  const out = []; const re = /"([^"]*)"|'([^']*)'|(\S+)/g; let m;
+  while ((m = re.exec(s))) out.push(m[1] ?? m[2] ?? m[3]);
+  return out;
+}
+
+$("run").addEventListener("click", async () => {
+  $("out").textContent = "";
+  $("made").innerHTML = "";
+  const code = $("code").value;
+  if (!code.trim()) { log("① 에 코드를 붙여 넣으세요.", true); return; }
+  for (const f of $("files").files) {
+    py.FS.writeFile("/work/" + f.name, new Uint8Array(await f.arrayBuffer()));
+  }
+  py.FS.writeFile("/work/mask.py", code);
+  before = snapshot();
+  const argv = ["mask.py", ...splitArgs($("args").value)];
+  const have = new Set(py.FS.readdir("/work"));
+  const missing = argv.slice(1).filter((a) => /\.\w{2,5}$/.test(a) && !have.has(a));
+  if (missing.length) {
+    log("② 에서 고른 파일 중에 이 이름이 없습니다: " + missing.join(", "), true);
+    log("→ 파일을 골랐는지, ③ 의 이름이 파일 이름과 글자 하나까지 같은지 확인하세요.", true);
+    return;
+  }
+  py.globals.set("_argv", py.toPy(argv));
+  $("run").disabled = true;
+  try {
+    await py.runPythonAsync(`
+import sys, runpy, os
+os.chdir("/work")
+sys.argv = list(_argv)
+try:
+    runpy.run_path("/work/mask.py", run_name="__main__")
+except SystemExit:
+    pass
+`);
+  } catch (e) {
+    log(String(e.message || e).split("\n").slice(-6).join("\n"), true);
+    log("→ 위 오류 문구를 그대로 AI 에게 보여 주고 고쳐 달라고 하세요.", true);
+  }
+  $("run").disabled = false;
+  const after = snapshot();
+  const made = [...after.keys()].filter((n) => n !== "mask.py" && before.get(n) !== after.get(n));
+  if (!made.length) { $("made").innerHTML = '<li class="hint">새로 생긴 파일이 없습니다</li>'; return; }
+  for (const n of made) {
+    const blob = new Blob([py.FS.readFile("/work/" + n)]);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = n; a.textContent = n; a.className = "dl";
+    const li = document.createElement("li"); li.appendChild(a); $("made").appendChild(li);
+  }
+});
+
+boot();
+</script>
+</body>
+</html>
