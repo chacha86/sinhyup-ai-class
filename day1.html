@@ -515,6 +515,16 @@ ______ 은(는) ______ (으)로 바꿔 줘.
 <li>점검표가 맞는지 <strong>어떻게 확인</strong>하라고 할까요?</li>
 <li><strong>건드리면 안 되는 것</strong>은 무엇인가요?</li>
 </ul>
+<details>
+<summary>보내기 전에: 빠진 것이 없는지 AI 에게 캐묻게 하기</summary>
+<pre><code>아래 일을 너에게 맡기려고 해. 아직 시작하지 마.
+내가 빠뜨린 것이 없을 때까지 한 번에 하나씩 집요하게 물어봐 줘.
+다 들으면 그 내용으로 요청문을 써 줘.
+
+(내가 쓴 요청문 붙여 넣기)
+</code></pre>
+<p>질문이 너무 많으면 "이제 그만 묻고 써 줘"라고 합니다.</p>
+</details>
 <p><strong>지켜볼 것</strong>: 1~2분마다 화면을 봅니다. AI 가 멈춰 있으면 <strong>왜 멈췄는지 읽고 답해 줍니다.</strong> 엑셀을 읽는 부품(<code>openpyxl</code>)을 설치하겠다고 물으면 허용합니다.</p>
 <p><strong>AI 가 멈추고 물으면</strong>: 시킨 대로 한 것입니다. 왜 멈췄는지 읽고, <strong>무엇을 고쳐도 되는지</strong> 답해 주면 이어서 합니다.</p>
 <details>
@@ -537,16 +547,6 @@ ______ 하면 멈추고 나에게 먼저 물어봐.
 점검표가 맞는지는 ______ (으)로 확인해 줘.
 ______ 은(는) 건드리지 마.
 </code></pre>
-</details>
-<details>
-<summary>보내기 전에: 빠진 것이 없는지 AI 에게 캐묻게 하기</summary>
-<pre><code>아래 일을 너에게 맡기려고 해. 아직 시작하지 마.
-내가 빠뜨린 것이 없을 때까지 한 번에 하나씩 집요하게 물어봐 줘.
-다 들으면 그 내용으로 요청문을 써 줘.
-
-(내가 쓴 요청문 붙여 넣기)
-</code></pre>
-<p>질문이 너무 많으면 "이제 그만 묻고 써 줘"라고 합니다.</p>
 </details>
 <div class="lock" data-k="2-2" data-c="lEcDj9ejaEFPjo8aJ5myQ993D+HAaiPy8SMRKtBKfpwAWPYdMvmjBGMKBmAFA/amol7Sw8JZhN0tWt/VoZJMy6dx3y6DrlP3MtDLcGCJOH0UYWpCF4Mf4tLqJ/PyPdgcTOdoW9q1NTK4wPKsfkDZU7smwGkmRAToRYO4RBV9i2QkBMWGuLSQuZkPvkrehLK4rqYfiwZV9NKQEcTaP3cUiwMytn7q0JO4cWZJy+zrODijiXeJSo+VBls+LG3Zy+hePPtzx2/clV+Vvt/EvOfM//CI9wXDgX60WP5V2CCfVLFP4kju7tesDBWRXH9vm7FAWSWS/awolh3NiS4r88RaW8DQXwuS+xv4wmMCVmSfCKQ56qe+cLAM2jNFs2aASEV+dBqj+iVUX+xte9uBQ5+bFZ+cYbDq0fwxLJ0PpVd2yP7eCENRvmkTvWgp8N+HdmNtWkVpgoFcsFiQK6BdozuJRDmoDnCEjIOLPWFG8rsb6agF3qVAQrYTtPw2Rg534luEvTI+BZun8O6PBCkwEHcPaurQMBBq8rw3EfOQns0odWOfvaNaQPO1x/p4qg+MU+13NSnxFLeT1jf2itOEBTLU2B85vZkK0SBNkoOLpqDs9v7qTADLgKvSKNQKQH/u9b5/CcquO3mVoqo3TvsdmxgTL5gE15EDQ/zNo/dxpmPg6q/mOf/v8FZHctQe6BClBFgKQotWbF4XhMSG4v9owQSU3hTs8S2PETnIcYoTcFTOiYhf4n+9WBUmBwdx1QCxaLskeRn/LU1TmgrGS+N6iVjuDNs5U5KPHRS2pJPreblviFyUF1LYXJPfICOdMgIkcWWo0NyyEklf+KiySTu6hfSEt3DQRsI6mOpPJ6oV0puTABIGUda1zlFl2alpYVekaDm7y6+jhin0JohE6tE3xusvcAwFoYl0T0bqFZmIftIdmW77p1h9YIutc6CaLa9aGfUiJnm58SoJ7rDy0GXYP35JogL2HUs4eB1LrCU/UQWumzbQdk9UT8QkDsyI3X1kreCbCH3VIp4tw4fPl7EsnmEiyautF4djwBqohXe4T/NhZqRbIO2Y4zmXuV8goXIFIY/S2RTvM12r4jDQf/1EBpTXhbZG0wVvtOUqIG67QNB/Fmt15bxYWmSUCl+/T5IihnB24QwchessORRPKZx3LRtWabvDE98RidGQ3Zni2cRXRVVy85kYCIPP+8S1/2caw+g3qJFJkaoJT9AAmx6ODayg4x2PNB91uUGbcmzdP9IwcrsSwYU5jAULF/GUCFZ8q2Nn7i9WRaFQfSnEmAy8rnqoofp+b5qIX48piYOPrLIqniWe/jkXmSqxpcHEVsiLC10lDEu/1rbn6RRC/dRN7WFnSslv1yw2RkWI+RRF3Y8bKAiSqCWHTGYSt6zhiy4DYEzw/nJaceHEHiJPVXczaxM4bqECR8ThfUzCFBCp2pqYwiBFPKlqAFQig+IV3bUBzlK+DyQ8nFAYyNbTzDnrnfBjm76VXKHk1tBFLh0uc+M0jYcS27PA8qkj2Y6UsduVWS+baA+RYFLOh3hzIqRwjsepekT3KD0Y0Ije8+6ngRi5QbL3gQm4G2eDCk7+41/GfLdFnIdnxQrl4GQ/icYL1cGjvufGlU2DYzBc4poT7VYRWvIP7F4kyRzioj5o0o32vB1cdxG/48JLHesl5+RBVosjaWt1p1dNF7zAaUAmfmPiGz9rULZbC424UoDb2IOQHC7hbQk3W48t4+SLTcC62uIM2ZnbHwySdk/bZNWj/jOzp7Dx7nebYqLjBvTUeK+3xfGGR+xCKp4nVXbj"><b>요청문 예시</b><span class="lockmsg">강사가 알려 주는 번호를 넣으면 열립니다</span><form><input inputmode="numeric" maxlength="4" size="4" aria-label="요청문 예시 번호"><button>열기</button></form></div>
 <details>
