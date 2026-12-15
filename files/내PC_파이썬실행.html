@@ -27,41 +27,39 @@
   ul.files { padding-left:20px; margin:6px 0 0; }
   .hint { color:var(--muted); font-size:.92rem; margin:6px 0 0; }
   a.dl { color:var(--accent); }
-</style>
+.mini{font-size:13px;padding:2px 8px;margin-left:6px;background:#eef2f7;color:#333;border:1px solid #c5d0dc;border-radius:6px}details{margin-top:10px}details textarea{margin-top:8px}</style>
 </head>
 <body>
 <main>
   <h1>내 PC 파이썬 실행</h1>
-  <p class="lead">AI 가 만들어 준 파이썬 코드를 <b>이 브라우저 안에서만</b> 실행합니다. 고른 파일은 어디에도 올라가지 않습니다.</p>
+  <p class="lead">AI 가 만들어 준 프로그램을 <b>이 브라우저 안에서만</b> 돌립니다. 여기서 고른 파일은 어디에도 올라가지 않습니다.</p>
   <p><span id="status" class="badge wait">준비 중… (처음 한 번 30초쯤 걸립니다)</span></p>
 
   <section>
-    <h2>① AI 가 준 코드를 붙여 넣기</h2>
-    <textarea id="code" spellcheck="false" placeholder="여기에 코드 전체를 붙여 넣으세요"></textarea>
-  </section>
-
-  <section>
-    <h2>② 처리할 파일 고르기</h2>
+    <h2>① 파일 고르기</h2>
+    <p>AI 에게 받은 <b>mask.py</b> 와 <b>가릴 파일</b>을 고릅니다. 한 번에 골라도 되고, 하나씩 여러 번 골라도 됩니다.</p>
     <input type="file" id="files" multiple>
+    <ul id="picked" class="files"><li class="hint">아직 고른 파일이 없습니다</li></ul>
     <p class="hint">다음 분기 파일을 가릴 때는 지난번에 받은 <b>대응표 파일도 함께</b> 고르세요. 그래야 같은 사람이 같은 가명을 받습니다.</p>
+    <details><summary>프로그램을 파일이 아니라 글자로 받았나요?</summary>
+      <textarea id="code" spellcheck="false" placeholder="여기에 코드 전체를 붙여 넣으세요"></textarea></details>
   </section>
 
   <section>
-    <h2>③ 실행할 파일 이름</h2>
-    <input type="text" id="args" placeholder="예: 나조합_연체명세_202609.csv">
-    <p class="hint">터미널에서 <code>python mask.py 파일이름</code> 으로 쓰던 그 파일 이름을 적습니다. 여러 개면 띄어 씁니다.</p>
-  </section>
-
-  <section>
-    <h2>④ 실행</h2>
+    <h2>② 실행</h2>
+    <p>가릴 파일: <input type="text" id="args" placeholder="①에서 고르면 저절로 채워집니다"></p>
     <button id="run" disabled>실행</button>
     <h2 style="margin-top:14px">실행 결과</h2>
     <pre id="out"></pre>
-    <h2 style="margin-top:14px">새로 생긴 파일 (눌러서 내려받기)</h2>
+    <p id="fix" hidden><button id="copyfix" type="button">AI 에게 보낼 말 복사</button> <span class="hint">파일 안의 값은 빼고 복사됩니다</span></p>
+  </section>
+
+  <section>
+    <h2>③ 새로 생긴 파일 내려받기</h2>
     <ul id="made" class="files"><li class="hint">아직 없음</li></ul>
   </section>
 
-  <p class="hint">작동 방식: 파이썬 실행기(Pyodide)를 처음에 한 번 내려받은 뒤, 이 페이지의 외부 전송 기능(fetch·XMLHttpRequest·WebSocket·sendBeacon)을 모두 막습니다. 그 뒤로 이 페이지는 아무것도 밖으로 보낼 수 없습니다. — 신협중앙회 생성형 AI 교육 보험 자료</p>
+  <p class="hint">작동 방식: 파이썬 실행기(Pyodide)를 처음에 한 번 내려받은 뒤, 이 페이지의 외부 전송 기능(fetch·XMLHttpRequest·WebSocket·sendBeacon)을 모두 막습니다. 그 뒤로는 파일 내용을 밖으로 보낼 수 없습니다. 신협중앙회 생성형 AI 교육 자료</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
@@ -69,6 +67,35 @@
 const $ = (id) => document.getElementById(id);
 let py = null;
 let before = new Map();
+const picked = new Map();   // 이름 → File. 여러 번 나눠 골라도 쌓인다
+const isPy = (n) => /\.py(\.txt)?$/i.test(n);
+
+function showPicked() {
+  const ul = $("picked"); ul.textContent = "";
+  for (const n of picked.keys()) {
+    const li = document.createElement("li"); li.textContent = (isPy(n) ? "프로그램: " : /대응표/.test(n) ? "대응표: " : "파일: ") + n + " ";
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "빼기"; b.className = "mini"; b.onclick = () => { picked.delete(n); showPicked(); };
+    li.appendChild(b); ul.appendChild(li);
+  }
+  if (!picked.size) ul.innerHTML = '<li class="hint">아직 고른 파일이 없습니다</li>';
+  const t = [...picked.keys()].filter((n) => !isPy(n) && !/대응표/.test(n));
+  $("args").value = t.map((n) => (/\s/.test(n) ? '"' + n + '"' : n)).join(" ");
+}
+$("files").addEventListener("change", () => { for (const f of $("files").files) picked.set(f.name, f); $("files").value = ""; showPicked(); });
+
+// 오류에는 파일 안의 값(주민번호 등)이 섞일 수 있다. 종류와 줄 번호만 남긴다
+let fixText = "";
+function askFix(err) {
+  const last = err.trim().split("\n").pop() || "", kind = ((err.match(/^[\w.]*(?:Error|Exception)(?=:|$)/gm) || []).pop() || (/생기지 않음/.test(err) ? "결과 파일이 생기지 않음" : "알 수 없는 오류"));
+  const line = (err.match(/mask\.py", line (\d+)/g) || []).pop(), mod = err.match(/No module named '([\w.]+)'/) || err.match(/module '([\w.]+)' is/);
+  fixText = "네가 만든 mask.py 를 돌렸더니 오류가 났어.\n오류: " + kind + (mod ? " (" + mod[1] + " 를 쓸 수 없음)" : "") + (line ? ", " + line.match(/\d+/)[0] + "번째 줄" : "") +
+    "\n이렇게 고쳐서 mask.py 를 다시 내려받게 해 줘:\n- 파이썬 표준 라이브러리만 쓴다(pandas, openpyxl, tkinter 쓰지 않기)\n- 창을 띄우거나 묻지 않고, python mask.py 파일이름.csv 로 실행한다\n- 결과 파일은 같은 폴더에 저장한다";
+  $("fix").hidden = false;
+}
+$("copyfix").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(fixText); } catch (e) { const t = document.createElement("textarea"); t.value = fixText; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  $("copyfix").textContent = "복사했습니다. Claude 대화에 붙여 넣으세요"; setTimeout(() => { $("copyfix").textContent = "AI 에게 보낼 말 복사"; }, 4000);
+});
 
 function lockNetwork() {
   const deny = () => { throw new Error("이 페이지는 외부 전송이 막혀 있습니다"); };
@@ -119,19 +146,20 @@ function splitArgs(s) {
 $("run").addEventListener("click", async () => {
   $("out").textContent = "";
   $("made").innerHTML = "";
-  const code = $("code").value;
-  if (!code.trim()) { log("① 에 코드를 붙여 넣으세요.", true); return; }
-  for (const f of $("files").files) {
-    py.FS.writeFile("/work/" + f.name, new Uint8Array(await f.arrayBuffer()));
-  }
+  $("fix").hidden = true;
+  const prog = [...picked.values()].filter((f) => isPy(f.name)).pop();
+  const code = $("code").value.trim() ? $("code").value : prog ? await prog.text() : "";
+  if (!code.trim()) { log("① 에서 AI 에게 받은 mask.py 를 고르세요.", true); return; }
+  if (!$("args").value.trim()) { log("① 에서 가릴 파일(연체 명세)도 고르세요.", true); return; }
+  for (const f of picked.values()) if (!isPy(f.name)) py.FS.writeFile("/work/" + f.name, new Uint8Array(await f.arrayBuffer()));
   py.FS.writeFile("/work/mask.py", code);
   before = snapshot();
   const argv = ["mask.py", ...splitArgs($("args").value)];
   const have = new Set(py.FS.readdir("/work"));
   const missing = argv.slice(1).filter((a) => /\.\w{2,5}$/.test(a) && !have.has(a));
   if (missing.length) {
-    log("② 에서 고른 파일 중에 이 이름이 없습니다: " + missing.join(", "), true);
-    log("→ 파일을 골랐는지, ③ 의 이름이 파일 이름과 글자 하나까지 같은지 확인하세요.", true);
+    log("고른 파일 중에 이 이름이 없습니다: " + missing.join(", "), true);
+    log("→ ① 에서 그 파일을 다시 고르세요.", true);
     return;
   }
   py.globals.set("_argv", py.toPy(argv));
@@ -141,6 +169,12 @@ $("run").addEventListener("click", async () => {
 import sys, runpy, os
 os.chdir("/work")
 sys.argv = list(_argv)
+import builtins
+_rest = list(_argv)[1:]
+def _ask(prompt=""):   # 실행한 뒤 파일 이름을 묻는 프로그램이면 고른 파일 이름을 대신 넣어 준다
+    if not _rest: raise SystemExit("프로그램이 묻는 것에 답할 수 없습니다")
+    v = _rest.pop(0); print(prompt, v); return v
+builtins.input = _ask
 try:
     runpy.run_path("/work/mask.py", run_name="__main__")
 except SystemExit:
@@ -148,12 +182,12 @@ except SystemExit:
 `);
   } catch (e) {
     log(String(e.message || e).split("\n").slice(-6).join("\n"), true);
-    log("→ 위 오류 문구를 그대로 AI 에게 보여 주고 고쳐 달라고 하세요.", true);
+    log("→ 아래 단추로 복사해 Claude 에게 고쳐 달라고 하세요.", true); askFix(String(e.message || e));
   }
   $("run").disabled = false;
   const after = snapshot();
   const made = [...after.keys()].filter((n) => n !== "mask.py" && before.get(n) !== after.get(n));
-  if (!made.length) { $("made").innerHTML = '<li class="hint">새로 생긴 파일이 없습니다</li>'; return; }
+  if (!made.length) { $("made").innerHTML = '<li class="hint">새로 생긴 파일이 없습니다</li>'; if ($("fix").hidden) askFix("결과 파일이 생기지 않음"); return; }
   for (const n of made) {
     const blob = new Blob([py.FS.readFile("/work/" + n)]);
     const a = document.createElement("a");
