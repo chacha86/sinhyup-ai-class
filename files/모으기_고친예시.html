@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<link rel="icon" href="data:,">
+<title>조합 자료 취합</title>
+<style>
+:root{--ink:#1d2528;--sub:#5b676c;--line:#d5dcde;--bg:#f3f5f5;--paper:#fff;--key:#17594a;--key-d:#0f4337;
+ --warn:#8a5200;--warn-bg:#ffedc7;--bad:#a3201a;--bad-bg:#fde0dc;--chk:#274b8f;--chk-bg:#e2eafa;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1440px;margin:0 auto;padding:28px 24px 64px}
+h1{font-size:24px;line-height:1.3;margin:0 0 16px}
+h2{font-size:17px;margin:0 0 4px}
+p{margin:0}
+.sub{color:var(--sub);font-size:14px}
+button,select,.pick{font:inherit;border-radius:6px;border:1px solid #aab5b8;background:#fff;color:var(--ink);padding:7px 14px;cursor:pointer}
+button:hover,.pick:hover{border-color:var(--key)}
+.main{background:var(--key);border-color:var(--key);color:#fff;font-weight:600}
+.main:hover{background:var(--key-d)}
+:focus-visible,.pick:focus-within{outline:3px solid #7db8a8;outline-offset:2px}
+.pick{display:inline-block}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+#drop{border:2px dashed #9fadb0;border-radius:10px;background:var(--paper);padding:56px 24px;text-align:center}
+#drop strong{display:block;font-size:19px;margin-bottom:4px}
+#drop .picks{margin-top:18px}
+#drop.small{padding:12px 18px;display:flex;align-items:center;gap:4px 16px;text-align:left;flex-wrap:wrap}
+#drop.small strong{font-size:15px;margin:0}
+#drop.small .picks{margin:0 0 0 auto}
+#drop.over{border-color:var(--key);background:#e8f2ef}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:24px 0 10px}
+.bar .count{font-size:17px}
+.bar .right{margin-left:auto;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.bar label{cursor:pointer}
+#msg{min-height:1.6em;margin-top:8px;color:var(--sub);font-size:14px}
+.scroll{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+table{border-collapse:separate;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums}
+#grid{min-width:100%}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:#e9eded;font-weight:600;position:sticky;top:0;z-index:1}
+#grid tr>:first-child{position:sticky;left:0;text-align:left;background:var(--paper);border-right:1px solid var(--line)}
+#grid th:first-child{z-index:2;background:#e9eded}
+.l{text-align:left}
+td button.name{border:0;background:none;padding:0;color:var(--key);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.tag{display:inline-block;border-radius:4px;padding:1px 8px;font-size:13px;font-weight:600;margin-right:4px}
+.t주의{background:var(--warn-bg);color:var(--warn)}.t미달{background:var(--bad-bg);color:var(--bad)}
+.t확인{background:var(--chk-bg);color:var(--chk)}.t정상{color:var(--sub);font-weight:400;padding-left:0}
+td.t주의,td.t미달{font-weight:700}
+.empty{color:#8a9599}
+section{margin-top:28px}
+section ul{margin:8px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+section li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+section li b{min-width:110px}
+section li span{flex:1 1 320px}
+#rules table{margin-top:8px;background:var(--paper);border:1px solid var(--line)}
+#rules th,#rules td{text-align:left;white-space:normal}
+dialog{border:0;border-radius:10px;padding:24px;width:min(820px,94vw);max-height:88vh;color:var(--ink);box-shadow:0 12px 48px #0005}
+dialog::backdrop{background:#1d252899}
+dialog table{width:100%;margin:14px 0}
+dialog td,dialog th{white-space:normal;padding:6px 10px;position:static}
+dialog .foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+dialog .foot .close{margin-left:auto}
+dialog ul{margin:10px 0;padding-left:20px}
+#holdbox{margin-top:8px}#holdt{width:100%;min-width:820px}
+#holdt td{white-space:normal;vertical-align:top}#holdt td:first-child{width:170px}#holdt td:nth-child(3){width:34%}#holdt .act{white-space:nowrap;width:1%}
+#holdt .act button,#cut button,#msg button{padding:3px 10px;font-size:14px}
+.memo div+div{margin-top:4px}
+dl{margin:8px 0 0;border-top:1px solid var(--line)}dl div{display:flex;gap:4px 16px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:600;min-width:150px}dd{margin:0;flex:1 1 320px}button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+@media(max-width:640px){main{padding:20px 16px 48px}.bar .right{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>조합 자료 취합</h1>
+<div id="drop">
+ <div><strong>엑셀 파일이나 폴더를 여기에 끌어다 놓으세요</strong>
+ <span class="sub">받은 파일과 받을곳_명단.csv를 한꺼번에 넣으세요. 파일은 이 컴퓨터 밖으로 나가지 않습니다.</span></div>
+ <div class="picks"><label class="pick">파일 고르기<input type="file" id="file" multiple></label> <label class="pick">폴더 고르기<input type="file" id="dir" webkitdirectory></label></div>
+</div>
+<p id="msg" role="status"></p>
+<div id="out" hidden>
+ <div class="bar">
+  <div class="count" id="count"></div>
+  <div class="right"><button id="clear">모두 비우기</button><button id="save" class="main">엑셀로 저장</button></div>
+ </div>
+</div>
+<section id="hold" hidden><h2>확인 필요</h2>
+ <p class="sub">검사에 걸려 취합표에서 따로 뺀 자료입니다. 파일에 적힌 글은 보여 주기만 하고, 내용대로 바꾸지 않습니다.</p>
+ <p id="holdnone" style="margin-top:8px">검사에 걸린 파일이 없습니다.</p>
+ <div class="scroll" id="holdbox" tabindex="0" aria-label="확인 필요"><table id="holdt"></table></div>
+ <p id="cut" class="sub" style="margin-top:8px"></p></section>
+<section id="unknown" hidden><h2>모르는 항목 연결</h2><p class="sub">어느 항목인지 골라 주면 바로 반영되고, 이 브라우저에서는 다음에도 기억합니다. 여러 개를 같은 항목으로 고르면 더합니다.</p><ul></ul></section>
+<section id="absent" hidden></section>
+<section id="main" hidden><div class="bar" style="margin:0 0 6px"><h2>취합표</h2><div class="right"><label><input type="checkbox" id="only"> 주의·미달만 보기</label></div></div>
+ <p class="sub" id="mainsub" style="margin-bottom:6px"></p>
+ <div class="scroll" tabindex="0" aria-label="취합표"><table id="grid"></table></div></section>
+<section id="rules"></section>
+</main>
+<dialog id="dlg"></dialog>
+
+<script>
+'use strict';
+/* ───────── 항목 정의: 이름이 다르면 여기에 추가 ───────── */
+const FIELDS=[
+ ['cash','현금및예치금',['현금예치금','현금예금','현금예치금등']],
+ ['sec','유가증권',['유가증권','유가증권등']],
+ ['loan','대출금',['대출금','대출채권','총대출금','대출금총계','대출금합계','대출금계']],
+ ['allow','대손충당금',['대손충당금']],
+ ['oasset','기타자산',['기타자산']],
+ ['asset','자산총계',['자산총계','총자산','자산합계','자산계','자산총액','자산총합계']],
+ ['dep','예탁금',['예탁금','예수금','총예탁금','예탁금총계','예탁금합계','예탁금계','예수금총계','예수금합계']],
+ ['borrow','차입금',['차입금','차입부채']],
+ ['odebt','기타부채',['기타부채']],
+ ['debt','부채총계',['부채총계','총부채','부채합계','부채계','부채총액','부채총합계']],
+ ['share','출자금',['출자금','조합원출자금','납입출자금']],
+ ['retain','이익잉여금',['이익잉여금','적립금이월이익','적립금이월이익잉여금']],
+ ['equity','자본총계',['자본총계','총자본','자본합계','자본계','자본총액','자기자본','자기자본합계','자기자본총계','자기자본계']],
+ ['profit','당기순이익(누계)',['당기순이익','당기손익','당기순손익','당기순이익누계','누적당기순이익','순이익']],
+ ['over','연체대출금',['연체대출금','연체채권','연체대출채권','연체금액','연체액','연체대출금합계']]];
+const FNAME=Object.fromEntries(FIELDS.map(f=>[f[0],f[1]]));
+const ALIAS=new Map(FIELDS.flatMap(f=>f[2].map(a=>[a,f[0]])));
+const REQUIRED=['asset','debt','equity','share','loan','over','dep','profit'];
+const UNITS={'원':1,'천원':1e3,'만원':1e4,'백만원':1e6,'천만원':1e7,'억원':1e8};
+const UNIT_RE='(백만\\s*원|천만\\s*원|억\\s*원|만\\s*원|천\\s*원|원)';
+
+/* ───────── 판정 기준: 조합점검_기준표.xlsx 내용. 기준표를 함께 넣으면 그 값으로 바뀜 ───────── */
+const METRICS=[
+ {id:'ncr',name:'순자본비율',need:['equity','share','asset'],calc:v=>(v.equity-v.share)/v.asset*100,den:'asset',formula:'(자본총계 − 출자금) ÷ 자산총계 × 100'},
+ {id:'ovr',name:'연체율',need:['over','loan'],calc:v=>v.over/v.loan*100,den:'loan',formula:'연체대출금 ÷ 대출금 × 100'},
+ {id:'ldr',name:'예대율',need:['loan','dep'],calc:v=>v.loan/v.dep*100,den:'dep',formula:'대출금 ÷ 예탁금(예수금) × 100'},
+ {id:'roa',name:'총자산이익률(ROA)',need:['profit','asset'],month:true,calc:(v,m)=>v.profit*12/m/v.asset*100,den:'asset',formula:'연환산 당기순이익 ÷ 자산총계 × 100 (9월 누적은 ×12/9, 12월은 그대로)'}];
+const DEFAULT_TEXT={ncr:'3% 미만 주의, 2% 미만 미달 (기준선이 2028년 2.5%, 2029년 3%로 오를 예정)',ovr:'5% 초과 주의',ldr:'80% 초과 주의',roa:'0% 미만 주의'};
+function parseRule(text){
+ const body=text.replace(/\([^)]*\)/g,''),rules=[];
+ for(const m of body.matchAll(/(-?\d+(?:\.\d+)?)\s*%\s*(미만|이하|초과|이상)\s*(주의|미달)/g))rules.push({n:+m[1],op:m[2],lv:m[3]});
+ const steps=[...text.matchAll(/(20\d\d)년\s*(?:부터\s*)?(\d+(?:\.\d+)?)\s*%/g)].map(m=>({y:+m[1],n:+m[2]}));
+ return {text,rules,steps};
+}
+let RULES,ruleSource,ruleWarn;
+function resetRules(){RULES=Object.fromEntries(METRICS.map(m=>[m.id,parseRule(DEFAULT_TEXT[m.id])]));ruleSource=null;ruleWarn=[]}
+resetRules();
+function judge(id,x,year){
+ const r=RULES[id];let lv='';
+ x=Math.round(x*1e9)/1e9;
+ for(const q of r.rules){
+  let n=q.n;
+  if(q.lv==='미달')for(const s of r.steps)if(year>=s.y)n=s.n; // 해가 바뀌면 오르는 기준선
+  const hit={미만:x<n,이하:x<=n,초과:x>n,이상:x>=n}[q.op];
+  if(hit&&(q.lv==='미달'||!lv))lv=q.lv;
+ }
+ return lv;
+}
+
+/* ───────── 파일 읽기 ───────── */
+const te=new TextEncoder();
+async function unzip(buf){
+ const d=new DataView(buf),n=buf.byteLength;let e=n-22;
+ while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;
+ if(e<0)throw Error('엑셀 파일이 손상되어 열 수 없습니다.');
+ const out=new Map();let p=d.getUint32(e+16,true);
+ for(let i=d.getUint16(e+10,true);i>0;i--){
+  const nl=d.getUint16(p+28,true),name=new TextDecoder().decode(new Uint8Array(buf,p+46,nl)),lo=d.getUint32(p+42,true);
+  out.set(name,{m:d.getUint16(p+10,true),s:d.getUint32(p+20,true),o:lo+30+d.getUint16(lo+26,true)+d.getUint16(lo+28,true)});
+  p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true);
+ }
+ return async name=>{
+  const f=out.get(name);if(!f)return null;
+  const raw=new Uint8Array(buf,f.o,f.s);
+  const t=f.m===0?new TextDecoder().decode(raw):await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  return new DOMParser().parseFromString(t,'application/xml');
+ };
+}
+const tags=(n,t)=>n?[...n.getElementsByTagNameNS('*',t)]:[];
+const textOf=n=>tags(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+const colNo=s=>[...s].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0)-1;
+const colName=i=>{let s='';for(i++;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s};
+const clean=s=>String(s).normalize('NFC').replace(/[\u00a0\u3000\r\n\t]+/g,' ').trim();
+async function readXlsx(buf){
+ const get=await unzip(buf),wb=await get('xl/workbook.xml');
+ if(!wb)throw Error('엑셀 통합 문서가 아닙니다.');
+ const rel=new Map(tags(await get('xl/_rels/workbook.xml.rels'),'Relationship').map(r=>[r.getAttribute('Id'),r.getAttribute('Target')]));
+ const sst=tags(await get('xl/sharedStrings.xml'),'si').map(textOf);
+ const sty=await get('xl/styles.xml');
+ const custom=new Map(tags(sty,'numFmt').map(x=>[+x.getAttribute('numFmtId'),x.getAttribute('formatCode')||'']));
+ const isDate=tags(tags(sty,'cellXfs')[0],'xf').map(x=>{const i=+x.getAttribute('numFmtId');
+  return custom.has(i)?/[ymd]/i.test(custom.get(i).replace(/"[^"]*"|\[[^\]]*\]|\\./g,'')):(i>=14&&i<=22)||(i>=27&&i<=36)||(i>=50&&i<=58)});
+ const d1904=/^(1|true)$/.test(tags(wb,'workbookPr')[0]?.getAttribute('date1904')||'');
+ const sheets=[];
+ for(const s of tags(wb,'sheet')){
+  const id=[...s.attributes].find(a=>a.localName==='id'&&a.prefix)?.value,t=rel.get(id);
+  const x=t&&await get(t.startsWith('/')?t.slice(1):'xl/'+t);if(!x||x.documentElement.localName!=='worksheet')continue;
+  const grid=[];let rn=-1;
+  for(const row of tags(x,'row')){
+   rn=row.hasAttribute('r')?row.getAttribute('r')-1:rn+1;let cn=-1;const r=grid[rn]=[];
+   for(const c of tags(row,'c')){
+    const ref=c.getAttribute('r');cn=ref?colNo(ref.replace(/\d/g,'')):cn+1;
+    const ty=c.getAttribute('t'),raw=tags(c,'v')[0]?.textContent;let v=null;
+    if(ty==='inlineStr')v=clean(textOf(c));
+    else if(raw==null||raw===''){if(tags(c,'f').length&&ty!=='str')v='#수식 결과 없음'}
+    else if(ty==='s')v=clean(sst[+raw]??'');
+    else if(ty==='str'||ty==='e')v=clean(raw);
+    else if(ty==='d')v=raw.slice(0,10);
+    else if(ty==='b')v=null;
+    else{v=+raw;if(isDate[+c.getAttribute('s')||0]&&v>20000)v=new Date(Date.UTC(1899,11,30)+(v+(d1904?1462:0))*864e5).toISOString().slice(0,10)}
+    if(v!==null&&v!=='')r[cn]=v;
+   }
+  }
+  // 셀 메모와 글상자에 적힌 글
+  const path=t.startsWith('/')?t.slice(1):'xl/'+t,notes=[],rs=tags(await get(path.replace(/([^/]+)$/,'_rels/$1.rels')),'Relationship').map(r=>[(r.getAttribute('Type')||'').split('/').pop(),new URL(r.getAttribute('Target'),'file:///'+path).pathname.slice(1)]);
+  const pick=async(ty,el,fn)=>{for(const [k,p] of rs)if(k===ty)for(const n of tags(await get(decodeURIComponent(p)),el)){const text=clean(fn(n));if(text)notes.push({ref:n.getAttribute('ref')||'',text})}};
+  await pick('threadedComment','threadedComment',n=>tags(n,'text').map(x=>x.textContent).join(''));
+  if(!notes.length)await pick('comments','comment',textOf);
+  await pick('drawing','sp',n=>tags(n,'p').map(x=>tags(x,'t').map(y=>y.textContent).join('')).join(' '));
+  sheets.push({notes,name:clean(s.getAttribute('name')),hidden:!!s.getAttribute('state')&&s.getAttribute('state')!=='visible',grid});
+ }
+ return sheets;
+}
+function readCsv(buf){
+ let t;const u=new Uint8Array(buf);
+ if(u[0]===255&&u[1]===254)t=new TextDecoder('utf-16le').decode(buf);
+ else try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{t=new TextDecoder('euc-kr').decode(buf)}
+ const head=t.split(/\r?\n/).slice(0,5).join('\n'),cnt=c=>head.split(c).length;
+ const sep=[',','\t',';'].sort((a,b)=>cnt(b)-cnt(a))[0];
+ const grid=[];let row=[],cur='',q=false;
+ const push=()=>{const v=clean(cur);if(v)row[col]=v;cur='';col++};let col=0;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c==='"'&&!cur)q=true;
+  else if(c===sep)push();
+  else if(c==='\n'){push();grid.push(row);row=[];col=0}
+  else cur+=c}
+ if(cur||col){push();grid.push(row)}
+ return [{name:'CSV',hidden:false,grid}];
+}
+function num(v){
+ if(typeof v==='number')return v;
+ if(typeof v!=='string')return null;
+ let s=v.replace(/[\s,₩]/g,'');
+ if(/^[-–—−－]$/.test(s))return 0;
+ let neg=false;
+ if(/^\(.+\)$/.test(s)){neg=true;s=s.slice(1,-1)}
+ if(/^[△▲\-−–－]/.test(s)){neg=true;s=s.slice(1)}
+ if(!/^\d+(\.\d+)?$/.test(s))return null;
+ return neg?-s:+s;
+}
+
+/* ───────── 표 해석 ───────── */
+function norm(s){
+ s=clean(s).replace(/^\[[^\]]*\]\s*/,'').replace(/^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+|[IVX]+|\d+|[가-하])\s*[.)]\s*/,'').replace(/^[*※▶○●■□ㆍ·\-△▲]+\s*/,'').replace(/^\([-−]\)\s*/,'');
+ const out=s.replace(/\([^)]*\)/g,'').trim()||s.replace(/[()]/g,'');
+ return out.replace(/\s+및\s+|및|[\s·ㆍ・,.\/]/g,'');
+}
+function secOf(s){const n=norm(s||'');return /^자산/.test(n)?'자산':/^부채/.test(n)?'부채':/^(자본|자기자본)/.test(n)?'자본':/^(손익|수익|비용)/.test(n)?'손익':''}
+function autoField(sec,label){
+ const n=norm(label);
+ if(/순액|차감\s*후/.test(label))return null;
+ if(n==='기타')return sec==='자산'?'oasset':sec==='부채'?'odebt':null;
+ return ALIAS.get(n)||(n==='당기순손실'?'profit':null);
+}
+const ignorable=l=>/(율|률|회원수|조합원수|직원수|임직원수|점포수)$/.test(norm(l))||/^부채(와|과)?(자기)?자본(총계|합계|계)$/.test(norm(l))||/^(번호|연번|순번|no|코드|조합코드|연락처|전화번호)$/i.test(norm(l));
+function month(s){
+ s=String(s);let m,y,k;
+ if(m=s.match(/(20\d\d)\D[^~∼～]*[~∼～]\s*(?:(20\d\d)\s*[년.\-\/]\s*)?(\d{1,2})\s*(?:월|[.\-\/])/)){y=m[2]||m[1];k=m[3]}
+ else if(m=s.match(/(20\d\d)\s*년?\s*[.\-]?\s*제?\s*([1-4])\s*(?:\/\s*4)?\s*분기/)){y=m[1];k=m[2]*3}
+ else if(m=s.match(/(20\d\d)\s*[년.\-\/]\s*(\d{1,2})(?!\d)/)){y=m[1];k=m[2]}
+ else if(m=s.match(/(?<!\d)(20\d\d)(0[1-9]|1[0-2])(?:[0-3]\d)?(?!\d)/)){y=m[1];k=m[2]}
+ else if(m=s.match(/(?:['’‘]|(?<!\d)(?=\d\d\s*년))(\d\d)\s*[년.\-\/]\s*(\d{1,2})(?!\d)/)){y='20'+m[1];k=m[2]}
+ else return null;
+ k=+k;return k>=1&&k<=12?`${y}-${String(k).padStart(2,'0')}`:null;
+}
+const unitIn=(s,re)=>{const m=String(s).match(re);return m?m[1].replace(/\s/g,''):null};
+const unitTitle=s=>unitIn(s,new RegExp('단위\\s*[:：]?\\s*[(\\[]?\\s*(?:금액\\s*[:：]?\\s*)?'+UNIT_RE));
+const unitHead=s=>unitTitle(s)||unitIn(s,new RegExp('[(\\[]\\s*'+UNIT_RE+'\\s*[)\\]]'));
+const coopClean=s=>clean(s).replace(/\((?:가상|주|본점)\)/g,'').replace(/\s*(신협|신용협동조합).*$/,'').trim();
+const ck=s=>coopClean(s).replace(/\s/g,'');
+const coopOfFile=name=>coopClean(name.replace(/\.[^.]+$/,'').replace(/['’]?(20)?\d\d[.\-_년 ]*\d{1,2}.*$/,'').split(/[_\-]/)[0]);
+const COOP_H=/^(조합|조합명|조합이름|신협|신협명|기관명|기관)$/,MONTH_H=/^(기준월|기준일|기준일자|기준년월|기준연월|결산월|연월|년월)$/;
+const IGN=/전기|전월|전년|전분기|증감|비율|구성비|%|비고|참고|메모|의견|특이|계획|예산|목표/;
+const HEADW=/^(과목|계정과목|계정|항목|구분|금액|잔액|비고)$/;
+
+/* 제목·머리글에 쓰이는 말만으로 된 칸인지 본다. 다른 말이 남으면 사람이 적은 글로 보고,
+   거기 적힌 단위·기준월·조합 이름은 쓰지 않는다. */
+const TITLE_W=/재무상태표|대차대조표|손익계산서|재무현황|재무제표|요약|주요|계수|지표|현황|보고서|보고|분기|반기|결산|기준일자|기준년월|기준연월|기준일|기준월|기준|누적|누계|현재|월말|연말|말일|말|자료|양식|서식|제출|작성자|작성일자|작성일|작성|담당자|담당부서|담당|부서|연락처|조합명|기관명|신협명|조합|신협|경영|실적|총괄|가상|당기|당월|금액|잔액|계정과목|과목|항목|구분|단위|비고|표|별첨|붙임/g;
+function residue(s){
+ return clean(s).replace(/^\s*[가-힣A-Za-z0-9]{1,10}\s*(?:신협|신용협동조합)(?!\s*중앙회)/,'')
+  .replace(new RegExp('단위\\s*[:：]?\\s*[(\\[]?\\s*(?:금액\\s*[:：]?\\s*)?'+UNIT_RE,'g'),'').replace(new RegExp('[(\\[]\\s*'+UNIT_RE+'\\s*[)\\]]','g'),'')
+  .replace(/(20\d\d|['’‘]?\d\d)\s*[년.\-\/]\s*\d{1,2}(\s*[월.\-\/]\s*(\d{1,2}(\s*일)?)?)?/g,'').replace(/20\d\d(0[1-9]|1[0-2])([0-3]\d)?/g,'')
+  .replace(/20\d\d\s*년도?|\d{1,2}\s*월|제?\s*[1-4]\s*(\/\s*4)?\s*(?=분기)|\d{1,2}\s*일/g,'').replace(TITLE_W,'').replace(/[\s\p{P}\p{S}]/gu,'');
+}
+const plain=s=>residue(s)==='';
+
+function readFileTables(file){
+ const items=[],issues=[],info=[],memos=[];
+ const base=file.name.replace(/\.[^.]+$/,''),fileMonth=month(base),fileCoop=coopOfFile(file.name);
+ for(const s of file.sheets)if(s.hidden)info.push(`숨긴 시트 '${s.name}'은 읽지 않았습니다.`);
+ let defM=null,defC=null;
+ for(const sh of file.sheets.filter(s=>!s.hidden)){
+  const g=sh.grid,R=[...g.keys()].filter(r=>g[r]),at=(r,c)=>g[r]?.[c],here=[];
+  const isN=v=>num(v)!==null||String(v)[0]==='#';
+  const cells=r=>(g[r]||[]).flatMap((v,c)=>v==null?[]:[{c,v}]);
+  const known=c=>!isN(c.v)&&autoField('',c.v);
+  const used=new Set(),use=(r,c)=>used.add(r+','+c),isHR=r=>{const t=cells(r);return t.length>1&&t.every(c=>!isN(c.v)&&String(c.v).length<=24)&&t.some(c=>HEADW.test(norm(c.v)))};
+  const tidy=R.find(r=>{const h=cells(r).map(c=>norm(c.v));return h.some(x=>COOP_H.test(x))&&h.some(x=>/^(계정|계정과목|항목|과목)$/.test(x))&&h.some(x=>/^(금액|잔액|값)$/.test(x))});
+  const wide=R.find(r=>new Set(cells(r).map(known).filter(Boolean)).size>=3);
+  const first=tidy??wide??R.find(r=>isHR(r)||(cells(r).some(known)&&cells(r).some(c=>isN(c.v))))??Infinity;
+  // 표가 시작되기 전의 제목에서만 단위·기준월·조합 이름을 읽는다
+  let unit=null,sc=null;const sm=[],units=new Set();
+  for(const r of R.filter(r=>r<first)){const cs=cells(r);cs.forEach((c,i)=>{
+   const p=i?norm(cs[i-1].v):'';
+   if(typeof c.v!=='string')return;
+   if(COOP_H.test(p)&&!isN(c.v)&&c.v.length<=20){sc??=coopClean(c.v);use(r,c.c);return}
+   if(p.length<=6&&/^(작성자|담당자?|담당부서|부서|확인자|연락처|전화번호|직위|성명)$/.test(p)){use(r,c.c);return}
+   if(!plain(c.v))return;
+   use(r,c.c);
+   const u=unitTitle(c.v)||unitHead(c.v);if(u){units.add(u);unit??=u}
+   if(!/작성|제출/.test(c.v+p)){const m=month(c.v);if(m)sm.push(m)}
+   const m=c.v.match(/^\s*([가-힣A-Za-z0-9]{1,10})\s*(?:신협|신용협동조합)(?!\s*중앙회)/);if(m)sc??=m[1];
+  })}
+  let sMonth=sm.slice().sort().pop()||null;
+  const add=o=>here.push({sheet:sh.name,coop:sc,month:sMonth,unit,section:'',...o});
+  const headUnit=(h,r)=>{const u=h&&plain(String(h).replace(/^[^(\[]*/,''))?unitHead(h):null;if(u&&unit&&u!==unit)units.add(unit).add(u);return u||unit};
+  if(tidy!=null){ // 한 줄에 항목 하나씩 + 조합 열
+   const h=cells(tidy),f=re=>h.find(c=>re.test(norm(c.v)))?.c;h.forEach(c=>String(c.v).length<=24&&use(tidy,c.c));
+   const cC=f(COOP_H),cM=f(MONTH_H),cL=f(/^(계정|계정과목|항목|과목)$/),cV=f(/^(금액|잔액|값)$/),cU=f(/^단위$/),cS=f(/^(구분|분류)$/),cN=f(/^(번호|연번|순번)$/),hu=headUnit(at(tidy,cV));
+   for(const r of R.filter(r=>r>tidy)){
+    const label=at(r,cL),raw=at(r,cV);if(label==null)continue;
+    if(!known({v:label})&&!(raw!=null&&isN(raw)))continue;
+    [cC,cM,cL,cU,cS,cN].forEach(c=>c!=null&&use(r,c));
+    const uc=cU!=null?clean(at(r,cU)??'').replace(/[\s()]/g,''):'',cc=at(r,cC);
+    if(uc&&!UNITS[uc])used.delete(r+','+cU);
+    add({label:String(label),raw,value:num(raw),r,ref:colName(cV)+(r+1),section:cS!=null?at(r,cS):'',
+     coop:cc!=null?coopClean(cc):sc,month:cM!=null&&at(r,cM)!=null?month(at(r,cM)):sMonth,unit:uc?(UNITS[uc]?uc:null):hu});
+   }
+  }else if(wide!=null){ // 항목이 가로로 놓인 표
+   const h=cells(wide).filter(c=>typeof c.v==='string'),cC=h.find(c=>COOP_H.test(norm(c.v)))?.c,cM=h.find(c=>MONTH_H.test(norm(c.v)))?.c;
+   h.forEach(c=>{if(String(c.v).length<=24&&(known(c)||R.some(r=>r>wide&&at(r,c.c)!=null)||/비고|참고|메모/.test(c.v)))use(wide,c.c)});
+   for(const r of R.filter(r=>r>wide)){
+    if(cC!=null&&/^(합계|소계|계|총계|평균)$/.test(norm(String(at(r,cC)??'')))){cells(r).forEach(c=>isN(c.v)||c.c===cC?use(r,c.c):0);continue}
+    if(!h.some(c=>known(c)&&at(r,c.c)!=null&&isN(at(r,c.c))))continue;
+    if(cC!=null)use(r,cC);if(cM!=null&&at(r,cM)!=null&&plain(String(at(r,cM))))use(r,cM);
+    for(const c of h){
+     const v=at(r,c.c);if(c.c===cC||c.c===cM)continue;
+     if(IGN.test(c.v)&&!known(c)){if(typeof v==='number')memos.push({text:String(v),sheet:sh.name,ref:colName(c.c)+(r+1),near:c.v});continue}
+     if(!known(c)&&(v==null||!isN(v)))continue;
+     add({label:c.v,raw:v,value:num(v),r,ref:colName(c.c)+(r+1),unit:headUnit(c.v),
+      coop:cC!=null&&at(r,cC)!=null?coopClean(at(r,cC)):sc,month:cM!=null&&at(r,cM)!=null?month(at(r,cM)):sMonth})}
+   }
+  }else{ // 항목이 세로로 놓인 표
+   const hr=R.filter(isHR),head=(r,c)=>{
+    for(const i of hr.filter(i=>i<r).reverse())if(at(i,c)!=null)return String(at(i,c));
+    for(let i=Math.min(r,first)-1;i>=0;i--){const v=at(i,c);if(typeof v==='string'&&!isN(v)&&plain(v))return v}return ''};
+   const isHead=c=>plain(c)&&(month(c)||/금액|잔액|당기|당월/.test(c));
+   const byCol=new Map(),numCol=new Map();
+   for(const r of R)if(r>=first&&!hr.includes(r))for(const c of cells(r)){const k=known(c);if(k){if(!byCol.has(c.c))byCol.set(c.c,new Set());byCol.get(c.c).add(k)}else if(isN(c.v))numCol.set(c.c,(numCol.get(c.c)||0)+1)}
+   const labelCol=c=>byCol.get(c)?.size>=2||byCol.size===1&&byCol.has(c);
+   const valCol=(r,c)=>!IGN.test(head(r,c))&&(numCol.get(c)>=2||isHead(head(r,c)));
+   let carry=null,warned=false;
+   for(const r of R.filter(r=>r>=first)){
+    if(hr.includes(r)){cells(r).forEach(c=>use(r,c.c));carry=null;continue}
+    let seg={t:[],n:[]};const segs=[seg];
+    for(const c of cells(r)){if(isN(c.v))seg.n.push(c);else{if(seg.n.length)segs.push(seg={t:[],n:[]});seg.t.push(c)}}
+    for(const s of segs){
+     if(!s.t.length)continue;
+     const inCol=s.t.filter(c=>labelCol(c.c)),lab=inCol[inCol.length-1]||(s.n.length?s.t[s.t.length-1]:null);
+     if(!lab||!s.n.length&&!autoField('',lab.v)&&!(norm(lab.v)==='기타'&&carry)){
+      if(s.t.length===1&&/^(자산|부채|자본|자기자본|손익|수익|비용)(의부|계정|자본|항목)?$/.test(norm(s.t[0].v))){carry=s.t[0];use(r,s.t[0].c)}
+      continue}
+     const left=s.t.filter(c=>c.c<lab.c).pop();
+     if(left&&String(left.v).length<=14){carry=left;use(r,left.c)}
+     use(r,lab.c);
+     const o={label:lab.v,r,section:carry&&(left||carry.c<=lab.c)?carry.v:''};
+     let ns=s.n.map(x=>({...x,h:head(r,x.c)}));
+     for(const x of ns)if(/비고|참고|메모|의견|특이/.test(x.h))memos.push({text:String(x.v),sheet:sh.name,ref:colName(x.c)+(r+1),near:lab.v});
+     ns=ns.filter(x=>!IGN.test(x.h));
+     if(!ns.length){const a=s.t.find(c=>c.c>lab.c&&valCol(r,c.c));add({...o,raw:a?.v,value:null,ref:colName(a?a.c:lab.c)+(r+1)});continue}
+     if(ns.length>1){
+      const ms=ns.map(x=>plain(x.h)&&month(x.h));
+      if(ms.every(Boolean)&&new Set(ms).size===ms.length)ns=[ns[ms.indexOf(ms.slice().sort().pop())]];
+      else if(!warned&&autoField(secOf(o.section),lab.v)){warned=true;issues.push({k:'열',t:`금액 열이 여러 개라 ${colName(ns[0].c)}열을 씀 (${sh.name})`})}
+     }
+     const x=ns[0];
+     add({...o,raw:x.v,value:num(x.v),ref:colName(x.c)+(r+1),unit:headUnit(x.h),month:isHead(x.h)&&month(x.h)||sMonth});
+    }
+   }
+  }
+  const ok=here.some(i=>i.value!==null&&autoField(secOf(i.section),i.label));
+  if(!ok){used.clear();if(R.length)info.push(`'${sh.name}' 시트에서는 읽을 항목을 찾지 못했습니다.`)}
+  // 어디에도 쓰이지 않은 글: 보여 주기만 한다
+  const nearOf=r=>here.find(i=>i.r===r);
+  for(const r of R)for(const c of cells(r)){
+   if(isN(c.v)||used.has(r+','+c.c)||!/[\p{L}\p{N}]/u.test(c.v))continue;
+   if((!ok||r<first)&&plain(c.v))continue;
+   if(/재무상태표|대차대조표|손익계산서|^\W*단위/.test(c.v)&&plain(c.v)&&cells(r).length===1){const u=unitTitle(c.v);if(u)units.add(u);continue}
+   const n=ok&&nearOf(r);memos.push({text:String(c.v),sheet:sh.name,ref:colName(c.c)+(r+1),near:n?(wide!=null&&tidy==null?at(wide,c.c)||'':n.label):'',item:n||null});
+  }
+  for(const m of sh.notes||[]){const r=m.ref?+m.ref.replace(/\D/g,'')-1:-1,n=ok&&nearOf(r);memos.push({text:m.text,sheet:sh.name,ref:m.ref?m.ref+' 메모':'글상자',near:n?n.label:'',item:n||null})}
+  if(!ok)continue;
+  if(units.size>1)issues.push({k:'단위',t:`단위가 두 가지로 적힘: ${[...units].join(', ')} (${sh.name})`});
+  if(new Set(sm).size>1)issues.push({k:'기준월',t:`제목의 기준월이 두 가지: ${[...new Set(sm)].join(', ')} (${sh.name})`});
+  items.push(...here);defM??=sMonth;defC??=sc;
+ }
+ for(const p of items){p.coop=p.coop||defC||fileCoop||base;p.month=p.month||defM||fileMonth}
+ const rowOf=m=>+m.ref.replace(/ .*/,'').replace(/\D/g,'')||1e9;
+ memos.sort((a,b)=>a.sheet===b.sheet?rowOf(a)-rowOf(b):0);
+ return {items,issues,info,memos,fileCoop,fileMonth};
+}
+
+/* ───────── 상태와 계산 ───────── */
+let files=[],skipped=[],removed=new Set(),accepted=new Map(),maps={},recs=[],cut=[],unknown=new Map(),roster=null,absent=[],mainMonth='',nid=1;
+try{maps=JSON.parse(localStorage.getItem('조합취합-항목')||'{}')}catch{}
+const saveMaps=()=>{try{localStorage.setItem('조합취합-항목',JSON.stringify(maps))}catch{}};
+const fmt=v=>(Math.sign(v)*Math.round(Math.abs(v)/1e6)||0).toLocaleString('ko-KR');
+const hold=()=>recs.filter(r=>r.hold),pass=()=>recs.filter(r=>!r.hold);
+const reason=r=>r.issues.map(i=>i.t).join(' · ');
+const memoText=m=>`${m.near?m.near+' 옆: ':''}“${m.text}”`;
+
+function build(){
+ recs=[];cut=[];unknown=new Map();const dead=[];
+ for(const f of files){
+  const t=f.tables,groups=new Map();
+  if(!t.items.length){dead.push({name:f.name,why:'재무 항목을 찾지 못했습니다. 양식이 다른지 열어서 확인하세요.',memos:t.memos});continue}
+  for(const i of t.items){const k=i.coop+'|'+(i.month||'');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)}
+  for(const [k,its] of groups){
+   const r={key:f.id+'|'+k,file:f,coop:its[0].coop,month:its[0].month,v:{},src:{},issues:[...t.issues],info:[...t.info],memos:t.memos.filter(m=>!m.item||its.includes(m.item))};
+   const say=(k,t)=>r.issues.push({k,t});
+   if(removed.has(r.key)){cut.push(r);continue}
+   const nounit=new Set(),manual={},blank=new Set(),broken=new Set(),odd=[];
+   for(const i of its){
+    const sec=secOf(i.section),a=autoField(sec,i.label),mk=sec+'|'+norm(i.label),fld=a||(maps[mk]!=='skip'?maps[mk]:null);
+    if(!a&&!ignorable(i.label)&&i.value!==null){
+     const u=unknown.get(mk)||{label:i.label,sec,where:new Set()};u.where.add(r.coop);unknown.set(mk,u);
+     if(!maps[mk])odd.push(`${i.label}(${i.ref})`);
+    }
+    if(!fld||!FNAME[fld])continue;
+    if(i.value===null){
+     if(i.raw==null||i.raw==='')blank.add(fld);
+     else broken.add(fld),say('값',i.raw==='#수식 결과 없음'?`${FNAME[fld]}에 수식 결과가 없음. 엑셀에서 열어 저장한 뒤 다시 넣기 (${i.ref})`:`${FNAME[fld]} 칸이 숫자가 아님 (${i.ref})`);
+     continue}
+    const unit=f.unit||i.unit;if(!unit){nounit.add(fld);continue}
+    let val=i.value*UNITS[unit];
+    if(norm(i.label)==='당기순손실'&&val>0){val=-val;say('값',`'당기순손실' 금액을 손실(−)로 넣음 (${i.ref})`)}
+    if(fld==='profit'&&/당월|월중|당분기|분기중|\d분기/.test(i.label)&&!/누계|누적/.test(i.label))say('값',`당기순이익이 누계가 아닌 듯함: '${i.label}'`);
+    const src={label:i.label,sheet:i.sheet,ref:i.ref,unit,raw:i.value};
+    if(!a){if(fld in manual||r.v[fld]!==undefined){r.v[fld]+=val;r.src[fld].push(src)}else{r.v[fld]=val;r.src[fld]=[src]}manual[fld]=1}
+    else if(r.v[fld]===undefined){r.v[fld]=val;r.src[fld]=[src]}
+    else if(manual[fld]){r.v[fld]+=val;r.src[fld].push(src)}
+    else if(Math.abs(r.v[fld]-val)>Math.max(UNITS[unit],UNITS[r.src[fld][0].unit]))say('값',`${FNAME[fld]}이 두 군데서 다름. ${r.src[fld][0].ref} 값을 씀 (다른 값 ${i.ref})`);
+   }
+   if(odd.length)say('항목',`모르는 항목: ${odd.join(', ')}`);
+   r.nounit=nounit.size>0;if(r.nounit)say('단위','금액 단위가 적혀 있지 않음');
+   check(r,t,nounit,blank,broken);recs.push(r);
+  }
+ }
+ // 여러 파일을 견주어 보는 검사
+ const cnt={};recs.forEach(r=>{if(r.month)cnt[r.month]=(cnt[r.month]||0)+1});
+ mainMonth=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||(a<b?1:-1))[0]||'';
+ const as=recs.map(r=>r.v.asset).filter(x=>x>0).sort((a,b)=>a-b),med=as[as.length>>1],names=roster&&new Set(roster.list.map(x=>ck(x.coop)));
+ for(const r of recs){
+  const say=(k,t)=>r.issues.push({k,t}),a=r.v.asset;
+  if(r.month&&r.month!==mainMonth)r.issues.unshift({k:'기준월',t:`기준월이 ${r.month} (다른 곳은 ${mainMonth})`});
+  if(a>0){
+   const far=as.length>=3&&(a/med>30||med/a>30),u=[...new Set(r.src.asset.map(s=>s.unit))].join(', ');
+   if(far||a<1e9||a>1e13)say('단위',`단위가 이상해 보임: 자산총계가 ${fmtM(a)}백만원`+(far?`으로 다른 곳의 약 ${a>med?Math.round(a/med).toLocaleString('ko-KR')+'배':Math.round(med/a).toLocaleString('ko-KR')+'분의 1'}`:'')+` (적힌 단위 ${u})`);
+  }
+  const same=recs.filter(o=>o!==r&&ck(o.coop)===ck(r.coop)&&o.month===r.month);r.dup=same.length>0;
+  if(r.dup)say('중복',`같은 곳이 또 냄: ${same.map(o=>o.file.name).join(', ')}. 하나를 빼야 함`);
+  if(names&&!names.has(ck(r.coop)))r.issues.unshift({k:'명단',t:'명단에 없는 곳'});
+ }
+ for(const r of recs){r.m={};r.level='';r.why=[];
+  if(r.memos.length)r.issues.push({k:'글',t:'파일에 적힌 글이 있음'});
+  for(const m of METRICS){
+   const miss=m.need.some(k=>r.v[k]===undefined)||(m.month&&!r.month)||!(r.v[m.den]>0);
+   if(miss){r.m[m.id]=null;continue}
+   const x=m.calc(r.v,r.month?+r.month.slice(5):12),lv=judge(m.id,x,r.month?+r.month.slice(0,4):0);
+   r.m[m.id]={x,lv};if(lv){r.why.push(`${m.name} ${x.toFixed(2)}% (${lv})`);if(lv==='미달'||!r.level)r.level=lv}
+  }
+  if(!r.level)r.level=METRICS.some(m=>!r.m[m.id])?'계산 불가':'정상';
+  // 사람이 '확인함'을 누른 뒤 새로 걸린 종류가 생기면 다시 확인 필요로 돌아간다
+  r.sig=[...new Set(r.issues.map(i=>i.k))].sort().join();
+  r.ok=r.issues.length>0&&!r.nounit&&!r.dup&&accepted.has(r.key)&&r.sig.split(',').every(k=>accepted.get(r.key).split(',').includes(k));
+  r.hold=r.issues.length>0&&!r.ok;
+ }
+ recs.sort((a,b)=>a.coop.localeCompare(b.coop,'ko')||(a.month||'').localeCompare(b.month||''));
+ // 명단과 맞추기. 읽지 못한 파일이라도 이름으로 알 수 있으면 낸 것으로 본다
+ const came=new Set([...recs,...cut].map(r=>ck(r.coop)));
+ for(const b of [...skipped,...dead]){if(b.own)continue;for(const x of b.name.replace(/\.[^.]+$/,'').split(/[_\-\s.()]+/))if(names?.has(ck(x))){b.coop=ck(x);came.add(ck(x))}}
+ absent=roster?roster.list.filter(x=>!came.has(ck(x.coop))):[];
+ return dead;
+}
+const fmtM=v=>(v/1e6).toLocaleString('ko-KR',{maximumFractionDigits:v<1e6?3:0});
+function check(r,t,nounit,blank,broken){
+ const v=r.v,has=(...k)=>k.every(x=>v[x]!==undefined),say=(k,t)=>r.issues.push({k,t});
+ // 세부 항목이 하나라도 있는 양식이면 전부, 요약 양식이면 요약에 있어야 할 항목을 요구한다
+ const detail=['cash','sec','allow','oasset','borrow','odebt','retain'].some(k=>v[k]!==undefined||nounit.has(k)||blank.has(k));
+ const miss=FIELDS.map(f=>f[0]).filter(k=>(detail||REQUIRED.includes(k))&&v[k]===undefined&&!nounit.has(k)&&!broken.has(k));
+ if(miss.length)say('누락',`필요한 항목이 없음: ${miss.map(k=>FNAME[k]+(blank.has(k)?'(빈칸)':'')).join(', ')}`);
+ if(!r.month)say('기준월',"기준월을 찾지 못함. 파일 이름 끝에 '_202612'처럼 붙여 다시 넣기");
+ else if(t.fileMonth&&t.fileMonth!==r.month)say('기준월',`파일 이름은 ${t.fileMonth}, 내용은 ${r.month}`);
+ if(t.fileCoop&&/^[가-힣 ]+$/.test(t.fileCoop)&&t.items.every(i=>i.coop===r.coop)){const a=ck(t.fileCoop),b=ck(r.coop);if(!a.includes(b)&&!b.includes(a))say('이름',`파일 이름은 ${t.fileCoop}, 내용은 ${r.coop}`)}
+ const u=Math.max(1,...Object.values(r.src).flat().map(s=>UNITS[s.unit]));
+ const parts=['cash','sec','loan','allow','oasset'];
+ if(v.allow>0&&has(...parts,'asset')){const s=parts.reduce((a,k)=>a+v[k],0);if(Math.abs(s-2*v.allow-v.asset)<=3*u){v.allow=-v.allow;r.info.push('대손충당금이 양수로 적혀 있어, 자산총계와 맞도록 음수로 바꿨습니다.')}}
+ const off=[];const eq=(ks,tot,name)=>{if(!has(...ks,tot))return;const d=ks.reduce((a,k)=>a+v[k],0)-v[tot];if(Math.abs(d)>(ks.length+1)/2*u+.001)off.push(`${name} ${Math.abs(d/1e6).toLocaleString('ko-KR',{maximumFractionDigits:3})}백만원 ${d>0?'큼':'작음'}`)};
+ eq(parts,'asset','자산 항목의 합이 자산총계보다');eq(['dep','borrow','odebt'],'debt','부채 항목의 합이 부채총계보다');
+ eq(['share','retain'],'equity','출자금+이익잉여금이 자본총계보다');eq(['debt','equity'],'asset','부채+자본이 자산총계보다');
+ if(off.length)say('합계','합계가 안 맞음: '+off.join(', '));
+ if(has('over','loan')&&v.loan>0){if(v.over>v.loan)say('단위','연체대출금이 대출금보다 큼. 단위가 섞였는지 확인');else if(v.over>0&&v.over/v.loan<1e-4)say('단위','연체대출금이 대출금에 비해 너무 작음. 단위가 섞였는지 확인')}
+ if(has('profit','asset')&&v.asset>0&&Math.abs(v.profit)/v.asset>.1)say('단위','당기순이익이 자산총계의 10%를 넘음. 단위가 섞였는지 확인');
+ for(const k of ['asset','loan','dep'])if(v[k]<=0)say('값',`${FNAME[k]}이 0 이하라 비율을 계산할 수 없음`);
+}
+
+function readRoster(sheets,name){
+ for(const s of sheets)for(let r=0;r<Math.min(s.grid.length,10);r++){
+  const h=Array.from(s.grid[r]||[],x=>norm(String(x??''))),a=h.findIndex(x=>COOP_H.test(x)),hs=h.filter(Boolean);
+  if(a<0||hs.some(x=>ALIAS.has(x)||/금액|잔액|계정|과목/.test(x)))continue;
+  if(!/명단|목록/.test(name)&&!(hs.length>1&&hs.every(x=>COOP_H.test(x)||/^(번호|연번|순번|no|담당부서|부서|담당|담당자|연락처|전화번호|이메일|지역|코드|조합코드|비고)$/i.test(x))))continue;
+  let b=h.findIndex(x=>/부서/.test(x));if(b<0)b=h.findIndex(x=>/담당/.test(x));
+  const seen=new Set(),list=[];
+  for(const row of s.grid.slice(r+1)){const c=row?.[a];if(c==null||!ck(String(c))||seen.has(ck(String(c))))continue;seen.add(ck(String(c)));list.push({coop:coopClean(String(c)),dept:b>=0&&row[b]!=null?String(row[b]):''})}
+  if(list.length){roster={name,list};return true}
+ }
+ if(/명단/.test(name))throw Error("명단에서 '조합' 열을 찾지 못했습니다.");
+ return false;
+}
+
+function readRules(sheets,name){
+ for(const s of sheets)for(let r=0;r<s.grid.length;r++){
+  const h=(s.grid[r]||[]).map(x=>clean(x??'').replace(/\s/g,''));
+  const a=h.findIndex(x=>x==='지표'),b=h.findIndex(x=>/^주의기준/.test(x)),c=h.findIndex(x=>/^계산식/.test(x));
+  if(a<0||b<0)continue;
+  resetRules();ruleSource=name;const seen=new Set(),sq=x=>String(x||'').replace(/[\s−–-]/g,'');
+  for(const row of s.grid.slice(r+1)){
+   if(!row||!row[a]||row[b]==null)continue;
+   const nm=String(row[a]),m=METRICS.find(m=>norm(nm)===norm(m.name)||(m.id==='roa'&&/ROA/i.test(nm)));
+   if(!m){ruleWarn.push(`'${nm}'은 이 도구에 없는 지표라 계산하지 않습니다.`);continue}
+   seen.add(m.id);const p=parseRule(String(row[b]));
+   if(p.rules.length)RULES[m.id]=p;else ruleWarn.push(`${m.name}의 기준 '${row[b]}'을(를) 읽지 못해 원래 기준을 씁니다.`);
+   if(c>=0&&sq(row[c])!==sq(m.formula))ruleWarn.push(`${m.name}의 계산식이 기준표에서 바뀌었지만, 도구는 원래 식으로 계산합니다.`);
+  }
+  for(const m of METRICS)if(!seen.has(m.id))ruleWarn.push(`기준표에 ${m.name}이 없어 원래 기준을 씁니다.`);
+  return true;
+ }
+ return false;
+}
+
+/* ───────── 파일 받기 ───────── */
+async function addFiles(list){
+ let dup=0,n=0,own=0;
+ for(const f of list){
+  const name=f.name.normalize('NFC');
+  if(/^(\.|~\$)/.test(name)||/\.(html?|ini|db)$/i.test(name))continue;
+  $('#msg').textContent=`읽는 중… ${++n} / ${list.length}`;
+  try{
+   if(!/\.(xlsx|xlsm|csv|xls)$/i.test(name))throw Error('엑셀(xlsx)이나 csv가 아닙니다.');
+   const buf=await f.arrayBuffer(),b=new Uint8Array(buf);
+   if(!b.length)throw Error('빈 파일입니다.');
+   let sheets;
+   if(b[0]===0x50&&b[1]===0x4b)sheets=await readXlsx(buf);
+   else if(b[0]===0xd0&&b[1]===0xcf)throw Error('옛 xls 형식이거나 암호가 걸림. 암호 없는 xlsx로 저장해 다시 넣기');
+   else if(/\.csv$/i.test(name))sheets=readCsv(buf);
+   else throw Error('엑셀 파일 형식이 아닙니다. 엑셀에서 열어 xlsx로 다시 저장해 주세요.');
+   if(sheets.some(s=>/^조합 취합표/.test(s.grid[0]?.[0]||''))){skipped=skipped.filter(s=>s.name!==name);skipped.push({name,own:true,why:''});own++;continue}
+   if(readRules(sheets,name)||readRoster(sheets,name))continue;
+   const sig=JSON.stringify(sheets);
+   if(files.some(x=>x.sig===sig&&x.name===name)){dup++;continue}
+   const file={id:nid++,name,sheets,sig,unit:null};file.tables=readFileTables(file);
+   skipped=skipped.filter(s=>s.name!==name);files.push(file);
+  }catch(e){skipped=skipped.filter(s=>s.name!==name);skipped.push({name,why:/[가-힣]/.test(e.message)?e.message:'파일이 손상되어 읽지 못했습니다.'})}
+ }
+ render();$('#msg').textContent=(dup?`이미 넣은 파일 ${dup}개는 다시 넣지 않았습니다. `:'')+(own?`이 도구로 저장한 취합표 ${own}개는 넣지 않았습니다.`:'');
+}
+async function dropped(dt){
+ // 내 컴퓨터에서 바로 연 페이지(file://)에서는 크롬이 entry.file()을 막으므로, 파일은 getAsFile, 폴더는 handle로 읽는다.
+ // 아래 셋은 놓는 순간에 한꺼번에 받아 두어야 한다.
+ const its=[...dt.items].filter(i=>i.kind==='file').map(i=>({f:i.getAsFile(),e:i.webkitGetAsEntry?.(),h:i.getAsFileSystemHandle?.().catch(()=>null)}));
+ const out=[];
+ const walkH=async d=>{for await(const x of d.values())x.kind==='file'?out.push(await x.getFile()):await walkH(x)};
+ const walkE=async e=>{
+  if(e.isFile){out.push(await new Promise((a,b)=>e.file(a,b)));return}
+  const rd=e.createReader();for(;;){const b=await new Promise((a,c)=>rd.readEntries(a,c));if(!b.length)break;for(const x of b)await walkE(x)}
+ };
+ for(const {f,e,h} of its){
+  if(!e?.isDirectory){if(f)out.push(f);continue}
+  const d=await h;if(d?.kind==='directory')await walkH(d);else await walkE(e);
+ }
+ return out;
+}
+
+/* ───────── 화면 ───────── */
+const $=s=>document.querySelector(s);
+const fill=(e,...kids)=>e.replaceChildren(...kids.filter(x=>x!=null));
+function h(tag,a,...kids){const e=document.createElement(tag);for(const k in a||{}){if(k.startsWith('on'))e[k]=a[k];else if(a[k]!=null&&a[k]!==false)e.setAttribute(k,a[k]===true?'':a[k])}e.append(...kids.flat().filter(x=>x!=null));return e}
+const tag=(t,c)=>h('span',{class:'tag t'+(c||t)},t);
+let dead=[];
+const badFiles=()=>[...skipped.filter(s=>!s.own),...dead];
+const accept=r=>{accepted.set(r.key,r.sig);render();$('#msg').replaceChildren(`${r.coop}: 취합표에 넣었습니다. `,h('button',{onclick:()=>{accepted.delete(r.key);$('#msg').textContent='';render()}},'되돌리기'))};
+const cutOut=r=>{removed.add(r.key);render();$('#msg').textContent=`${r.coop} (${r.file.name}) 파일을 뺐습니다.`};
+function render(){
+ dead=build();
+ const any=files.length+skipped.length>0||!!roster,H=hold(),P=pass(),bad=badFiles();
+ $('#drop').classList.toggle('small',any);$('#drop strong').textContent=any?'파일을 더 넣으려면 여기에 끌어다 놓으세요':'엑셀 파일이나 폴더를 여기에 끌어다 놓으세요';
+ $('#out').hidden=!any;$('#main').hidden=!recs.length;$('#save').disabled=!recs.length;
+ const n=(a,b)=>[a+' ',h('b',null,`${b}`)];
+ const warn=P.filter(r=>/주의|미달/.test(r.level)).length;
+ $('#count').replaceChildren(...n('취합표',P.length+'곳'),' · ',...n('확인 필요',H.length+bad.length+'건'),...(roster?[' · ',...n('안 낸 곳',absent.length+'곳'),` (명단 ${roster.list.length}곳)`]:[]));
+ // 확인 필요
+ $('#hold').hidden=!any;
+ $('#holdnone').hidden=H.length+bad.length>0;$('#holdbox').hidden=!(H.length+bad.length);
+ $('#holdt').replaceChildren(h('thead',null,h('tr',null,['조합','왜 걸렸나','파일에 적힌 글',''].map(t=>h('th',{class:'l'},t)))),h('tbody',null,
+  bad.map(s=>h('tr',null,h('td',{class:'l'},h('b',null,s.coop||s.name),s.coop?h('div',{class:'sub'},s.name):null),h('td',{class:'l'},s.why),memoCell(s.memos||[]),h('td'))),
+  H.map(r=>h('tr',null,h('td',{class:'l'},h('button',{class:'name',onclick:()=>detail(r.key)},r.coop),h('div',{class:'sub'},r.file.name)),
+   h('td',{class:'l'},r.level==='주의'||r.level==='미달'?tag(r.level):null,reason(r)),memoCell(r.memos),
+   h('td',{class:'act'},r.nounit?h('button',{onclick:()=>detail(r.key)},'단위 고르기'):r.dup?null:h('button',{onclick:()=>accept(r)},'확인함, 표에 넣기'),' ',h('button',{onclick:()=>cutOut(r)},'빼기'))))));
+ $('#cut').hidden=!cut.length;$('#cut').replaceChildren('뺀 파일: ',...cut.flatMap(r=>[`${r.file.name} `,h('button',{onclick:()=>{removed.delete(r.key);render()}},'되돌리기'),' ']));
+ // 명단
+ $('#absent').hidden=!any;
+ const by=new Map();absent.forEach(x=>{const d=x.dept||'담당 부서 없음';if(!by.has(d))by.set(d,[]);by.get(d).push(x.coop)});
+ fill($('#absent'),h('h2',null,roster?`안 낸 곳 ${absent.length}곳`:'안 낸 곳'),
+  h('p',{class:'sub'},roster?`'${roster.name}'의 ${roster.list.length}곳과 맞춰 보았습니다.`:"받을곳_명단.csv를 함께 넣으면 안 낸 곳과 명단에 없는 곳을 알려 줍니다."),
+  by.size?h('dl',null,[...by].map(([d,l])=>h('div',null,h('dt',null,`${d} ${l.length}곳`),h('dd',null,l.join(', '))))):null);
+ // 취합표
+ const rows=P.filter(r=>!$('#only').checked||r.level!=='정상');
+ $('#mainsub').textContent=`주의·미달 ${warn}곳. 금액 단위는 백만원입니다. 조합 이름을 누르면 어느 파일의 어느 칸에서 읽었는지 볼 수 있습니다.`;
+ $('#grid').replaceChildren(h('thead',null,h('tr',null,h('th',null,'조합'),h('th',null,'기준월'),h('th',{class:'l'},'판정'),METRICS.map(m=>h('th',null,m.name.replace(/총자산이익률\((ROA)\)/,'$1')+' %')),FIELDS.map(f=>h('th',null,f[1])))),
+  h('tbody',null,rows.length?rows.map(r=>h('tr',null,
+   h('td',null,h('button',{class:'name',onclick:()=>detail(r.key)},r.coop)),h('td',null,r.month||'–'),
+   h('td',{class:'l'},tag(r.level,r.level==='계산 불가'?'정상':r.level),r.ok?tag('확인함','확인'):null),
+   METRICS.map(m=>{const x=r.m[m.id];return x?h('td',{class:x.lv?'t'+x.lv:null},x.x.toFixed(2)):h('td',{class:'empty'},'–')}),
+   FIELDS.map(([k])=>r.v[k]===undefined?h('td',{class:'empty',title:'받은 파일에 없는 항목'},'–'):h('td',null,fmt(r.v[k])))
+  )):h('tr',null,h('td',{colspan:'21'},P.length?'주의·미달인 곳이 없습니다.':'아직 표에 들어간 곳이 없습니다.'))));
+ const list=(id,items)=>{$(id).hidden=!items.length;$(id+' ul').replaceChildren(...items)};
+ list('#unknown',[...unknown].map(([k,u])=>{
+  const sel=h('select',{'aria-label':u.label+' 연결',onchange:e=>{if(e.target.value)maps[k]=e.target.value;else delete maps[k];saveMaps();render()}},
+   h('option',{value:''},'고르세요'),FIELDS.map(f=>h('option',{value:f[0]},f[1])),h('option',{value:'skip'},'표에 쓰지 않음'));
+  sel.value=maps[k]||'';const w=[...u.where];
+  return h('li',null,h('b',null,(u.sec&&norm(u.label)==='기타'?u.sec+' ':'')+u.label),h('span',{class:'sub'},w.slice(0,5).join(', ')+(w.length>5?` 외 ${w.length-5}곳`:'')),sel)}));
+ fill($('#rules'),h('h2',null,'판정 기준'),
+  h('p',{class:'sub'},ruleSource?`함께 넣은 '${ruleSource}'의 기준을 쓰고 있습니다.`:"'조합점검_기준표.xlsx'의 기준이 들어 있습니다. 기준이 바뀌면 새 기준표를 자료와 함께 넣으세요."),
+  h('table',null,h('tr',null,['지표','계산식','기준'].map(t=>h('th',null,t))),METRICS.map(m=>h('tr',null,h('td',null,m.name),h('td',null,m.formula),h('td',null,RULES[m.id].text)))),
+  ruleWarn.length?h('ul',null,ruleWarn.map(w=>h('li',null,h('span',null,w)))):null);
+}
+function memoCell(ms){
+ if(!ms.length)return h('td',{class:'l empty'},'–');
+ return h('td',{class:'l memo'},ms.slice(0,5).map(m=>h('div',null,memoText(m),h('span',{class:'sub'},` ${m.sheet} ${m.ref}`))),ms.length>5?h('div',{class:'sub'},`외 ${ms.length-5}개`):null);
+}
+function detail(key){
+ const r=recs.find(x=>x.key===key),d=$('#dlg');if(!r){d.close();return}
+ const read=[...new Set(r.file.tables.items.map(i=>i.unit||'없음'))].join(', ');
+ const sel=h('select',{id:'unit',onchange:e=>{r.file.unit=e.target.value||null;render();detail(key)}},h('option',{value:''},`파일에 적힌 대로 (${read})`),Object.keys(UNITS).map(u=>h('option',{value:u},u)));
+ sel.value=r.file.unit||'';
+ fill(d,h('h2',null,`${r.coop} ${r.month||''}`),h('p',{class:'sub'},r.file.name),
+  r.why.length?h('p',{style:'margin-top:10px'},tag(r.level),r.why.join(', ')):null,
+  r.issues.length||r.info.length?h('ul',null,[...r.issues.map(i=>i.t),...r.info].map(t=>h('li',null,t))):null,
+  r.memos.length?h('div',{class:'memo'},h('b',null,'파일에 적힌 글'),h('p',{class:'sub'},'보여 주기만 합니다. 글의 내용은 표와 계산에 반영하지 않았습니다.'),r.memos.map(m=>h('div',null,memoText(m),h('span',{class:'sub'},` ${m.sheet} ${m.ref}`)))):null,
+  h('table',null,h('tr',null,h('th',{class:'l'},'항목'),h('th',null,'백만원'),h('th',{class:'l'},'받은 파일의 이름'),h('th',null,'적힌 금액'),h('th',{class:'l'},'위치')),
+   FIELDS.map(([k,n])=>{const s=r.src[k];return h('tr',null,h('td',{class:'l'},n),s?[h('td',null,fmt(r.v[k])),h('td',{class:'l'},s.map(x=>x.label).join(' + ')),h('td',null,s.map(x=>x.raw.toLocaleString('ko-KR')+x.unit).join(' + ')),h('td',{class:'l'},s.map(x=>`${x.sheet} ${x.ref}`).join(', '))]:h('td',{colspan:'4',class:'l empty'},'받은 파일에 없음'))})),
+  h('div',{class:'foot'},h('label',{for:'unit'},'이 파일의 단위'),sel,
+   h('button',{onclick:()=>{d.close();cutOut(r)}},'빼기'),
+   r.ok?h('button',{onclick:()=>{accepted.delete(r.key);render();detail(key)}},'확인 필요로 되돌리기'):r.hold&&!r.nounit&&!r.dup?h('button',{onclick:()=>{d.close();accept(r)}},'확인함, 표에 넣기'):null,
+   h('button',{class:'main close',onclick:()=>d.close()},'닫기')));
+ if(!d.open){d.tabIndex=-1;d.showModal();d.focus();d.scrollTop=0}
+}
+
+/* ───────── 엑셀 쓰기 ───────── */
+const esc=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+function zip(entries){
+ const parts=[],cd=[];let off=0;
+ for(const [name,text] of entries){
+  const n=te.encode(name),d=te.encode(text);let c=~0;for(const b of d)c=CRC[(c^b)&255]^(c>>>8);c=~c>>>0;
+  const mk=(sig,extra)=>{const x=new DataView(new ArrayBuffer(extra?46:30));x.setUint32(0,sig,true);let p=4;if(extra){x.setUint16(p,20,true);p+=2}
+   x.setUint16(p,20,true);x.setUint16(p+2,0x800,true);x.setUint16(p+8,0x21,true);x.setUint32(p+10,c,true);x.setUint32(p+14,d.length,true);x.setUint32(p+18,d.length,true);x.setUint16(p+22,n.length,true);if(extra)x.setUint32(42,off,true);return x.buffer};
+  cd.push(mk(0x02014b50,true),n);parts.push(mk(0x04034b50),n,d);off+=30+n.length+d.length;
+ }
+ const size=cd.reduce((a,x)=>a+x.byteLength,0),e=new DataView(new ArrayBuffer(22));
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cd,e.buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+// 서식 번호: 0 기본 1 제목 2 머리글 3 금액 4 비율 5 비율주의 6 비율미달 7 판정주의 8 판정미달 9 줄바꿈 10 안내 11 가운데
+const STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0;\\-#,##0;0"/></numFmts><fonts count="6"><font><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="14"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><color rgb="FF8A5200"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><color rgb="FFA3201A"/><name val="맑은 고딕"/></font><font><sz val="9"/><color rgb="FF5B676C"/><name val="맑은 고딕"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE1E8E6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFEDC7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFDE0DC"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFD5DCDE"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12">${
+ [[0,0,0,1],[0,1,0,0],[0,2,2,1,'horizontal="center" vertical="center" wrapText="1"'],[164,0,0,1],[2,0,0,1],[2,3,3,1],[2,4,4,1],[0,3,3,1,'horizontal="center"'],[0,4,4,1,'horizontal="center"'],[0,0,0,1,'wrapText="1"'],[0,5,0,0],[0,0,0,1,'horizontal="center"']]
+ .map(([n,f,l,b,al])=>`<xf numFmtId="${n}" fontId="${f}" fillId="${l}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${al?(al.includes('vertical')?al:al+' vertical="center"'):'vertical="center"'}/></xf>`).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+function makeXlsx(){
+ const S=(v,s=0)=>({v:String(v),s}),N=(v,s)=>({n:v,s}),E={s:0},T=t=>S(t,2);
+ const M=METRICS.map(m=>m.name+' %'),FN=FIELDS.map(f=>f[1]),H=hold(),P=pass(),bad=badFiles();
+ const months=[...new Set(recs.map(r=>r.month).filter(Boolean))].sort();
+ const nums=(r,n,fc)=>{ // fc: 금액이 시작되는 열
+  const c=k=>colName(fc+FIELDS.findIndex(f=>f[0]===k))+n,mo=r.month?+r.month.slice(5):12;
+  const F={ncr:`(${c('equity')}-${c('share')})/${c('asset')}*100`,ovr:`${c('over')}/${c('loan')}*100`,ldr:`${c('loan')}/${c('dep')}*100`,roa:`${c('profit')}${mo===12?'':`*12/${mo}`}/${c('asset')}*100`};
+  return [...METRICS.map(m=>{const x=r.m[m.id];return x?{f:F[m.id],n:x.x,s:x.lv==='미달'?6:x.lv==='주의'?5:4}:E}),...FIELDS.map(([k])=>r.v[k]===undefined?E:N(r.v[k]/1e6,3))]};
+ const lv=r=>S(r.level,r.level==='미달'?8:r.level==='주의'?7:11),why=r=>S(r.why.join('\n'),9),memo=ms=>S(ms.map(m=>`${memoText(m)} (${m.sheet} ${m.ref})`).join('\n'),9);
+ const a=[[S(`조합 취합표 ${[...new Set(P.map(r=>r.month).filter(Boolean))].sort().join(', ')}`,1)],[S(`금액 단위: 백만원. 빈칸은 받은 파일에 없는 항목입니다.`+(H.length+bad.length?` '확인 필요' 시트의 ${H.length+bad.length}건은 이 표에 들어 있지 않습니다.`:''),10)],
+  ['조합','기준월','판정','주의 내용',...M,...FN,'확인하고 넣은 내용','원본 파일'].map(T)];
+ for(const r of P)a.push([S(r.coop),S(r.month||'',11),lv(r),why(r),...nums(r,a.length+1,8),S(r.ok?[reason(r),...r.memos.map(memoText)].join('\n'):'',9),S(r.file.name)]);
+ const b=[[S('확인 필요',1)],[S('취합표에서 따로 뺀 자료입니다. 금액 단위는 백만원이며, 파일에 적힌 글은 옮겨 적기만 하고 반영하지 않았습니다.',10)],['조합','기준월','왜 걸렸나','파일에 적힌 글','판정','주의 내용',...M,...FN,'원본 파일'].map(T)];
+ for(const s of bad)b.push([S(s.coop||''),E,S(s.why,9),memo(s.memos||[]),E,E,...M.map(()=>E),...FN.map(()=>E),S(s.name)]);
+ for(const r of H)b.push([S(r.coop),S(r.month||'',11),S(reason(r),9),memo(r.memos),lv(r),why(r),...nums(r,b.length+1,10),S(r.file.name)]);
+ const c=roster&&[[S(`안 낸 곳 ${absent.length}곳`,1)],[S(`명단 ${roster.list.length}곳과 맞춰 본 결과입니다. (${roster.name})`,10)],['조합','담당 부서'].map(T),...absent.map(x=>[S(x.coop),S(x.dept)])];
+ const d=[[S('판정 기준',1)],['지표','계산식','기준'].map(T),...METRICS.map(m=>[S(m.name),S(m.formula,9),S(RULES[m.id].text,9)])];
+ if(cut.length)d.push([],[S('직접 뺀 파일',1)],['파일','조합',''].map(T),...cut.map(r=>[S(r.file.name),S(r.coop)]));
+ const mw=[...METRICS.map(()=>12),...FIELDS.map(()=>13)];
+ const sheets=[{name:'취합표',rows:a,w:[14,10,10,30,...mw,50,26],table:1},{name:'확인 필요',rows:b,w:[14,10,60,50,10,30,...mw,26],table:1},...(c?[{name:'안 낸 곳',rows:c,w:[18,22],table:1}]:[]),{name:'판정 기준',rows:d,w:[28,60,60]}];
+ const sheet=({rows,w,table},si)=>{
+  const body=rows.map((r,i)=>{
+   const lines=Math.max(1,...r.map((c,j)=>c.v&&c.s===9?c.v.split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length*1.9/w[j])),0):1));
+   return `<row r="${i+1}"${table&&i===2?' ht="32" customHeight="1"':lines>1?` ht="${Math.min(400,lines*15+3)}" customHeight="1"`:''}>`+r.map((c,j)=>{const a=`r="${colName(j)}${i+1}" s="${c.s}"`;
+   return c.n!==undefined?`<c ${a}>${c.f?`<f>${c.f}</f>`:''}<v>${c.n}</v></c>`:c.v?`<c ${a} t="inlineStr"><is><t xml:space="preserve">${esc(c.v)}</t></is></c>`:`<c ${a}/>`}).join('')+'</row>'}).join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"${si?'':' tabSelected="1"'}>${table?'<pane xSplit="1" ySplit="3" topLeftCell="B4" activePane="bottomRight" state="frozen"/><selection pane="bottomRight"/>':''}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="18" customHeight="1"/><cols>${w.map((x,i)=>`<col min="${i+1}" max="${i+1}" width="${x}" customWidth="1"/>`).join('')}</cols><sheetData>${body}</sheetData>${table?`<autoFilter ref="A3:${colName(w.length-1)}${rows.length}"/>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="${w.length>9?8:9}" orientation="${w.length>2?'landscape':'portrait'}" fitToWidth="1" fitToHeight="0"/></worksheet>`};
+ const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',O='http://schemas.openxmlformats.org/officeDocument/2006/relationships',Q='http://schemas.openxmlformats.org/package/2006/';
+ const dn=f=>sheets.map((s,i)=>s.table?f(s,i):'').join('');
+ return zip([
+  ['[Content_Types].xml',`${X}<Types xmlns="${Q}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+  ['_rels/.rels',`${X}<Relationships xmlns="${Q}relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ['xl/workbook.xml',`${X}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${O}"><sheets>${sheets.map((s,i)=>`<sheet name="${s.name}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${dn((s,i)=>`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${s.name}'!$A$3:$${colName(s.w.length-1)}$${s.rows.length}</definedName>`)}${dn((s,i)=>`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${s.name}'!$3:$3</definedName>`)}</definedNames></workbook>`],
+  ['xl/_rels/workbook.xml.rels',`${X}<Relationships xmlns="${Q}relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${O}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${O}/styles" Target="styles.xml"/></Relationships>`],
+  ['xl/styles.xml',STYLES],...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheet(s,i)])]);
+}
+$('#save').onclick=()=>{
+ const a=h('a',{href:URL.createObjectURL(makeXlsx()),download:`조합취합표${mainMonth?'_'+mainMonth.replace('-',''):''}.xlsx`});
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
+ const k=hold().length+badFiles().length;
+ $('#msg').textContent=`${a.download} 파일로 저장했습니다.`+(k?` 확인 필요 ${k}건은 취합표에 넣지 않고 '확인 필요' 시트에 따로 담았습니다.`:'');
+};
+$('#file').onchange=$('#dir').onchange=async e=>{const t=e.target;await addFiles([...t.files]);t.value=''};
+$('#only').onchange=render;
+$('#clear').onclick=()=>{if(!confirm('넣은 파일을 모두 비울까요? 원본 파일은 그대로 있습니다.'))return;files=[];skipped=[];roster=null;removed.clear();accepted.clear();resetRules();$('#msg').textContent='';render()};
+let depth=0;
+addEventListener('dragenter',e=>{e.preventDefault();depth++;$('#drop').classList.add('over')});
+addEventListener('dragleave',()=>{if(--depth<=0){depth=0;$('#drop').classList.remove('over')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',async e=>{e.preventDefault();depth=0;$('#drop').classList.remove('over');try{await addFiles(await dropped(e.dataTransfer))}catch{$('#msg').textContent="끌어다 놓은 것을 읽지 못했습니다. '파일 고르기'나 '폴더 고르기'로 넣어 주세요."}});
+render();
+</script>
+</body>
+</html>

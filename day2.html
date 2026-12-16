@@ -45,7 +45,32 @@
 <p><strong>만들 것</strong>: 여러 곳에서 보낸 파일을 넣으면 <strong>모으고, 거르고, 요청서까지</strong> 만드는 도구</p>
 <p><strong>왜 하나요?</strong> 어제 세 곳을 점검한 일을 60곳으로 늘려, 파일만 넣으면 되게 자동화합니다. 오후에 조별로 할 때도 순서는 같습니다. <strong>나누고 적기 → 만들기 → 틀린 곳 찾기 → 고치기 → 검산하기 → 이어 붙이기.</strong></p>
 <h3>한 장 쓰기</h3>
-<p>어제 조합을 점검한 순서입니다. <strong>누가 해야 할까요?</strong></p>
+<p><strong>어제 만든 <code>작업 절차서.md</code> 를 엽니다.</strong> 적어 둔 일마다 옆에 <strong>사람, AI, 도구</strong> 중 하나를 적습니다. 정할 때는 이렇게 묻습니다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>물어볼 것</th>
+<th>이렇게 정합니다</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>얼마나 자주 반복되나</strong></td>
+<td>자주 할수록 먼저 도구로 만듭니다</td>
+</tr>
+<tr>
+<td><strong>규칙을 말로 설명할 수 있나</strong></td>
+<td>설명할 수 있으면 <strong>도구</strong>로 넘깁니다</td>
+</tr>
+<tr>
+<td><strong>사람의 판단이 꼭 필요한가</strong></td>
+<td>판단하는 부분은 <strong>사람</strong>에게 남깁니다. 읽고 쓰는 일은 AI 가 돕습니다</td>
+</tr>
+</tbody>
+</table></div>
+<p>절차서가 없으면 어제 한 일곱 가지에 적습니다. 1. 받은 파일 나누기 / 2. 개인정보 가리기 / 3. 자료 모으고 단위 맞추기 / 4. 비율 계산하고 기준으로 판정 / 5. 왜 그런지 해석하기 / 6. 검산하기 / 7. 조합에 확인 요청하기</p>
+<details>
+<summary>다 적은 뒤에 열기: 이렇게 나눌 수 있습니다</summary>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -58,22 +83,22 @@
 <tr>
 <td>1. 받은 파일 나누기</td>
 <td>사람</td>
-<td>올려도 되는 파일인지 정해야 합니다</td>
+<td>올려도 되는 파일인지 판단해야 합니다</td>
 </tr>
 <tr>
 <td>2. 개인정보 가리기</td>
 <td>도구</td>
-<td>어제 만든 가리기 도구</td>
+<td>어제 만든 가리기 도구가 합니다</td>
 </tr>
 <tr>
 <td>3. 자료 모으고 단위 맞추기</td>
 <td><strong>도구</strong></td>
-<td>매번 똑같습니다</td>
+<td>어느 칸을 어디로 옮길지 말로 설명할 수 있습니다</td>
 </tr>
 <tr>
 <td>4. 비율 계산하고 기준으로 판정</td>
 <td><strong>도구</strong></td>
-<td>매번 똑같습니다</td>
+<td>계산식과 기준표가 있습니다</td>
 </tr>
 <tr>
 <td>5. 왜 그런지 해석하기</td>
@@ -83,15 +108,16 @@
 <tr>
 <td>6. 검산하기</td>
 <td>파이썬, 사람</td>
-<td>다른 방법으로 한 번 더 봅니다</td>
+<td>계산은 파이썬이, 맞는지 정하는 것은 사람이 합니다</td>
 </tr>
 <tr>
 <td>7. 조합에 확인 요청하기</td>
 <td><strong>도구</strong>, 사람</td>
-<td>요청서는 도구가 만들고, 보내는 것은 사람이 합니다</td>
+<td>요청서는 도구가 만들고, 보낼지는 사람이 정합니다</td>
 </tr>
 </tbody>
 </table></div>
+</details>
 <p>3, 4, 7번을 이어서 도구로 만듭니다. 만들기 전에 네 가지를 적으면 이렇습니다.</p>
 <div class="tw"><table>
 <thead>
@@ -139,6 +165,7 @@
 <li>다른 곳보다 숫자가 유난히 큰 곳이 있나요?</li>
 <li>다른 달 자료를 낸 곳, 비고에 글을 적은 곳은 어떻게 나왔나요?</li>
 </ul>
+<div class="lock" data-k="틀린곳" data-c="gPQIVPEu77jDwISyd/O9kiotaC9sAWUPy4J5yY2BjCTMqgtF6nPTSITt36EMrH9SI5j6NHw8PIbXyMiEcCCAPATJWgRSqeqMn21H4xfkBkpAF3CR6r4P0OC3TpZw2/994i1aAl6ciwTokSN37c5pxJ7HWB/F6g8xODgiHAw94CkrRtvoqQYQXPfl1WDuYQYidbprJvkWtFe4mUVG2HqYvVTM2g6+ZtfWBZojS2o2PjByUiout+QETXM9An/tHVu3A1jQ4BlK4S3plyTsXW6NHHeJHLS8rlEYjBt6cSkNEQ4Oh34lRxs39bxC+qlg5HhhyeneF0hE34uXlavdGoq4cK3FqgVOJwMq5Ii2lg6DLQ2O6oGPm3V04AwEe+Rfsh+XWze91j3u1l5P7bI7xvX0G9ZiROempRGbewE+80mDhZLQqO1eovYDsWVmA1sPJIiZEa4mo+jK25graNAQS4AJm04RAA8HxnpNk0aB+t6Jf2F0lzAprW7Cq5tg4khWA7OrldrY7JV2VJprV5pf0oexxbvNyl4R6L+WD0mMJ42NrXbzeQ+WZErCOQ1ZnuQofwAfpRktzvx08TlTWlB+GdfrYqRg6kJfz8V7kualkpWs3hGAqrqOppg8/KxEkXvJ1nGRSVTDSW95cLva2whaXFaMF6CDB9l//xbFMyazGQ6YngR8PePAu0CHXQYlufwuOJ1E3Gu705VDYJwJn2snaqYq7jaXW+bCuDMbIovm5vSJcGe+O14m6+nPJcTkVax3j9io2kp/nGqV66UNIX6NMQZfz9Zq4MCAOtmQ5dfzjaT+m/DiZbCbmBgiSepTOh37ZZ6+Zg8Oum/JUQs0MHQi+EhNgdl4XDLBaNzChM9VE0fCdLUwxjS4wDHkMi6yHfzL3+KrhxuglHiOPqfpp9G08SjQWUJK1iZsuaTqa9sHZ+jwNfzoVGFafLZEnObzME5HNvD8WmCMY8ElsOh/98zicRM0EEnYf2ThtpTwrt4sACVi5PrwjhjUxBUpj9GAhU/+cdpX4Ua7PMV0HT7dZ8M0QLUnR5vPVtaHq+FjEMY="><b>다 찾은 뒤에 맞춰 보기</b><span class="lockmsg">강사가 알려 주는 번호를 넣으면 열립니다</span><form><input inputmode="numeric" maxlength="4" size="4" aria-label="{html.escape(title)} 번호"><button>열기</button></form></div>
 <h3>고치기</h3>
 <p>찾은 것을 말로 적어 보내고 <strong>쉽니다.</strong> 쉬는 동안 고쳐집니다.</p>
 <pre><code>59개를 넣었더니 (이렇게) 나왔어. (이렇게) 나와야 해.
@@ -153,6 +180,7 @@
 - 기준월이 다른 파일, 합계가 안 맞는 파일, 필요한 항목이 없는 파일, 단위가 이상해 보이는 파일도 걸리게 해 줘.
 </code></pre>
 </details>
+<div class="lock" data-k="고친도구" data-c="5IqEBNRevApPVXt/DpiG2UQ3q+p0jo+HK8qTv3sPzpiM3bqyPUQ1Aya4eu3PDKzhttHQcUHec03k4z3fvcXG68JYtayaXJzCWAuBOtCglAYk3IEMagvsep97khpx3AhvR1TJpb9kvFrdZhL6b7n0MXh7TY5gHUI2IDhSdSD8U7QpfV0FaOCoWW3/PF5XFI9vwXa0qwNptDY4TIA/b9hhcVbI7bJStanGN6lQ09dlzQOLi7kAl3fbdA=="><b>고친 도구가 안 나왔다면</b><span class="lockmsg">강사가 알려 주는 번호를 넣으면 열립니다</span><form><input inputmode="numeric" maxlength="4" size="4" aria-label="{html.escape(title)} 번호"><button>열기</button></form></div>
 <h3>파이썬으로 검산하기</h3>
 <p>쉬고 와서 <strong>59개와 명단</strong>을 다시 넣어 봅니다. 안 낸 곳이 나오면, 숫자가 맞는지 <strong>어제처럼 파이썬으로</strong> 다시 계산해 봅니다.</p>
 <ol>
@@ -177,6 +205,10 @@
 <li>안 낸 곳이 <strong>한 곳</strong> 나옵니다.</li>
 <li>와이파이를 꺼도 됩니다.</li>
 </ul>
+<p>와이파이를 꺼도 된다는 것은 <strong>인터넷 없이 된다</strong>는 뜻일 뿐입니다. <strong>인터넷이 켜져 있을 때 자료를 밖으로 보내는지</strong>는 따로 확인합니다.</p>
+<pre><code>이 도구가 인터넷이 켜져 있을 때 밖으로 연결하거나 자료를 보내는 곳이 있는지 코드에서 찾아 줘. 고치지는 마.
+있으면 어디인지, 없으면 무엇을 찾아봤는지 알려 줘.
+</code></pre>
 <h2 id="h3">2. 떠오른 것 만들어 보기</h2>
 <p><strong>왼쪽에 있는 일</strong>이 오늘 만들 수 있는 것입니다.</p>
 <div class="tw"><table>
@@ -293,7 +325,8 @@ html 파일 하나로, 인터넷 없이 되게. 폴더에 있는 안내문_양�
 </tbody>
 </table></div>
 <h3>주제 고르기</h3>
-<p>오전에 적은 한 줄을 모아 하나를 고릅니다. 주제는 자유입니다. 정하기 어려우면 여기서 고릅니다.</p>
+<p>오전에 적은 한 줄을 모아 하나를 고릅니다. 주제는 자유입니다. <strong>자주 반복되고, 규칙을 말로 설명할 수 있는 일</strong>이 좋습니다. 사람이 판단할 부분이 있으면 그 부분만 사람에게 남깁니다.</p>
+<p>정하기 어려우면 여기서 고릅니다.</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -420,7 +453,8 @@ html 파일 하나로, 인터넷 없이 되게. 폴더에 있는 안내문_양�
 <p>강사 화면에 나온 주소를 엽니다. 조 번호를 고르고 <strong>도구 파일과 가짜 자료</strong>를 함께 올립니다. 고친 뒤 몇 번이든 다시 올릴 수 있습니다.</p>
 <p>점수는 <strong>평가도구 점수 절반, 투표 절반</strong>입니다. 평가도구는 이런 것을 봅니다.</p>
 <ul>
-<li>인터넷 없이 열리고, 밖으로 나가는 연결이 없다</li>
+<li>인터넷 없이 열린다</li>
+<li>밖으로 연결하려고 하지 않는다</li>
 <li>올린 자료를 넣으면 결과가 나온다</li>
 <li>이상한 파일을 넣으면 이유를 알려 준다</li>
 <li>사람이 볼 곳을 따로 보여 준다</li>
